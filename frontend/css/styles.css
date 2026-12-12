@@ -112,20 +112,20 @@ button, input, select, textarea {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, var(--teal-600), var(--teal-500));
+  background: linear-gradient(135deg, var(--teal-600), var(--teal-500) 60%, #0ea5e9 100%);
   color: var(--white);
-  box-shadow: 0 6px 18px rgba(13, 148, 136, 0.28);
+  box-shadow: 0 8px 20px rgba(13, 148, 136, 0.3);
 }
 
 .btn-primary:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(13, 148, 136, 0.38);
+  box-shadow: 0 12px 26px rgba(13, 148, 136, 0.42);
 }
 
 .btn-navy {
-  background: linear-gradient(135deg, var(--navy-850), var(--navy-700));
+  background: linear-gradient(135deg, var(--navy-900), var(--navy-700) 65%, var(--blue-600) 100%);
   color: var(--white);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 6px 16px rgba(16, 42, 76, 0.24);
 }
 
 .btn-navy:hover:not(:disabled) {
@@ -266,9 +266,10 @@ button, input, select, textarea {
 /* Hero Section */
 .hero-section {
   position: relative;
-  background: radial-gradient(circle at 18% 20%, rgba(20, 184, 166, 0.2), transparent 48%),
-              radial-gradient(circle at 82% 75%, rgba(59, 130, 246, 0.14), transparent 46%),
-              linear-gradient(155deg, var(--navy-950) 0%, var(--navy-900) 45%, var(--navy-800) 100%);
+  background: radial-gradient(circle at 14% 22%, rgba(20, 184, 166, 0.24), transparent 46%),
+              radial-gradient(circle at 86% 20%, rgba(79, 70, 229, 0.22), transparent 44%),
+              radial-gradient(circle at 74% 84%, rgba(245, 158, 11, 0.12), transparent 40%),
+              linear-gradient(150deg, var(--navy-950) 0%, var(--navy-900) 46%, var(--navy-800) 100%);
   color: var(--white);
   padding: 72px 24px 96px;
   overflow: hidden;

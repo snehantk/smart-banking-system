@@ -43,11 +43,16 @@ const SmartBankAPI = (() => {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
-    const res = await fetch(`${API_BASE}${path}`, {
-      method: options.method || 'GET',
-      headers,
-      body: options.body ? JSON.stringify(options.body) : undefined
-    });
+    let res;
+    try {
+      res = await fetch(`${API_BASE}${path}`, {
+        method: options.method || 'GET',
+        headers,
+        body: options.body ? JSON.stringify(options.body) : undefined
+      });
+    } catch {
+      throw new Error(`Unable to reach SmartBank server (${API_BASE}). Please verify the backend server and MySQL are running.`);
+    }
 
     if (res.status === 401 && !path.startsWith('/auth/')) {
       clearSession();

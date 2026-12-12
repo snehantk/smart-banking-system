@@ -6,8 +6,8 @@ const SmartBankCharts = (() => {
   const registry = {};
 
   const PALETTE = [
-    '#0d9488', '#0f2744', '#14b8a6', '#3b82f6',
-    '#f59e0b', '#8b5cf6', '#ef4444', '#10b981'
+    '#0d9488', '#2563eb', '#4f46e5', '#f59e0b',
+    '#10b981', '#0ea5e9', '#ec4899', '#0f2744'
   ];
 
   function destroyChart(id) {
@@ -40,7 +40,7 @@ const SmartBankCharts = (() => {
           {
             label: 'Expenses',
             data: expenses,
-            backgroundColor: '#0f2744',
+            backgroundColor: '#2563eb',
             borderRadius: 6
           }
         ]

@@ -233,7 +233,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             body: { status: sel.value }
           });
           SmartBankAPI.showToast(`Complaint #${sel.dataset.id} marked ${sel.value}`, 'success');
-          await Promise.all([loadStats(), loadComplaints()]);
+          await Promise.all([loadStats(), loadComplaints(), loadLogs()]);
         } catch (err) {
           SmartBankAPI.showToast(err.message, 'error');
         }
@@ -279,6 +279,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   document.getElementById('adm-tx-filter-btn').addEventListener('click', loadTransactions);
+  document.getElementById('adm-tx-search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      loadTransactions();
+    }
+  });
 
   document.getElementById('adm-export-csv-btn').addEventListener('click', async () => {
     try {

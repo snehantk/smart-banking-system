@@ -232,6 +232,12 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Filter Buttons
   document.getElementById('tx-filter-btn').addEventListener('click', loadTransactions);
+  document.getElementById('tx-search').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      loadTransactions();
+    }
+  });
   document.getElementById('tx-reset-btn').addEventListener('click', () => {
     document.getElementById('tx-search').value = '';
     document.getElementById('tx-type-filter').value = 'ALL';

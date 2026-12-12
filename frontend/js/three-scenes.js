@@ -225,14 +225,15 @@ const SmartBank3D = (() => {
     const ctx = canvas.getContext('2d');
 
     const grad = ctx.createLinearGradient(0, 0, 768, 480);
-    grad.addColorStop(0, '#071426');
-    grad.addColorStop(0.55, '#0f2744');
+    grad.addColorStop(0, '#050d1a');
+    grad.addColorStop(0.45, '#102a4c');
+    grad.addColorStop(0.8, '#1e40af');
     grad.addColorStop(1, '#0d9488');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 768, 480);
 
     // Subtle decorative circles
-    ctx.fillStyle = 'rgba(45, 212, 191, 0.12)';
+    ctx.fillStyle = 'rgba(251, 191, 36, 0.14)';
     ctx.beginPath();
     ctx.arc(640, 95, 160, 0, Math.PI * 2);
     ctx.fill();
