@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Income &amp; Expenses | SmartBank</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+
+    <div class="main-workspace">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content-body">
+        <!-- Monthly Summary KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">This Month Income</span><div class="kpi-icon" style="background:#d1fae5;color:#059669;"><i class="bi bi-arrow-down-left-circle"></i></div></div>
+            <div class="kpi-value" id="fin-month-income" style="color:#059669;">₹0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">This Month Expenses</span><div class="kpi-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-arrow-up-right-circle"></i></div></div>
+            <div class="kpi-value" id="fin-month-expense" style="color:#dc2626;">₹0.00</div>
+          </div>
+          <div class="kpi-card primary-gradient">
+            <div class="kpi-top"><span class="kpi-label">Net Cash Flow (Month)</span><div class="kpi-icon" style="background:rgba(45,212,191,0.2);color:var(--teal-400);"><i class="bi bi-wallet2"></i></div></div>
+            <div class="kpi-value" id="fin-month-net">₹0.00</div>
+          </div>
+        </section>
+
+        <!-- Add Record + Spending Pattern Chart -->
+        <section class="grid-2">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-plus-square-fill" style="color:var(--teal-600);"></i> <span id="fin-form-title">Add Income / Expense Record</span></div>
+            </div>
+
+            <form id="finance-form">
+              <input type="hidden" id="fin-edit-id" value="" />
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="fin-type">Record Type</label>
+                  <select id="fin-type" class="form-control" required>
+                    <option value="EXPENSE">Expense</option>
+                    <option value="INCOME">Income</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fin-category">Category</label>
+                  <select id="fin-category" class="form-control" required></select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label" for="fin-amount">Amount (₹)</label>
+                  <input type="number" id="fin-amount" class="form-control" min="0.01" step="0.01" placeholder="e.g. 1250" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="fin-date">Date</label>
+                  <input type="date" id="fin-date" class="form-control" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="fin-desc">Description</label>
+                <input type="text" id="fin-desc" class="form-control" placeholder="e.g. Monthly groceries or freelance invoice" />
+              </div>
+
+              <div style="display:flex;gap:10px;">
+                <button type="submit" id="fin-submit-btn" class="btn btn-primary"><i class="bi bi-save"></i> Save Record</button>
+                <button type="button" id="fin-cancel-edit" class="btn btn-outline" style="display:none;">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-pie-chart-fill" style="color:var(--teal-600);"></i> Monthly Spending Pattern</div>
+            </div>
+            <div class="chart-box">
+              <canvas id="fin-expense-pattern-chart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Records Tables -->
+        <section class="panel-card">
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn active" data-fin-tab="expenses"><i class="bi bi-cart-dash"></i> Expense Records</button>
+            <button type="button" class="tab-btn" data-fin-tab="income"><i class="bi bi-cash-stack"></i> Income Records</button>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="fin-search" class="form-control" placeholder="Search category or description..." style="min-width:220px;" />
+            <input type="month" id="fin-month-filter" class="form-control" title="Filter by Month" />
+            <button type="button" id="fin-filter-reset" class="btn btn-outline btn-sm">Reset Filter</button>
+          </div>
+
+          <div id="fin-records-wrap" class="table-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading records...</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/expenses.js"></script>
+</body>
+</html>

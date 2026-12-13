@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Register | SmartBank</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="auth-page">
+  <canvas id="ambient-bg-canvas"></canvas>
+
+  <div class="auth-wrapper">
+    <div class="auth-aside">
+      <div>
+        <a href="index.html" class="brand-lockup" style="margin-bottom:32px;">
+          <img src="assets/logo.svg" alt="SmartBank Logo" />
+          <div>
+            <div class="brand-title">SmartBank</div>
+            <div class="brand-sub">FinTech Suite</div>
+          </div>
+        </a>
+        <h2 style="font-size:1.75rem;margin-bottom:12px;">Open your SmartBank digital account in seconds.</h2>
+        <p style="color:var(--slate-300);font-size:0.93rem;">
+          New registrations automatically provision a Savings Account with a ₹10,000.00 welcome balance so you can start exploring transfers, budgets, and savings goals right away.
+        </p>
+      </div>
+
+      <div style="font-size:0.82rem;color:var(--slate-400);border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+        <i class="bi bi-lock-fill" style="color:var(--teal-400);"></i> Passwords are securely encrypted and never stored in plain text.
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <h1 style="font-size:1.5rem;color:var(--navy-900);">Create Account</h1>
+        <a href="index.html" style="font-size:0.85rem;color:var(--teal-600);font-weight:600;"><i class="bi bi-arrow-left"></i> Home</a>
+      </div>
+
+      <div id="auth-error-box" class="alert-banner danger" style="display:none;"></div>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label class="form-label" for="reg-fullname">Full Name</label>
+          <input type="text" id="reg-fullname" class="form-control" placeholder="e.g. Riya Kulkarni" required minlength="2" />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-email">Email Address</label>
+            <input type="email" id="reg-email" class="form-control" placeholder="riya@example.com" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-phone">Phone Number</label>
+            <input type="tel" id="reg-phone" class="form-control" placeholder="9876543210" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="reg-password">Password</label>
+            <input type="password" id="reg-password" class="form-control" placeholder="Min. 6 characters" required minlength="6" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="reg-confirm">Confirm Password</label>
+            <input type="password" id="reg-confirm" class="form-control" placeholder="Re-enter password" required minlength="6" />
+          </div>
+        </div>
+
+        <button type="submit" id="register-submit-btn" class="btn btn-primary" style="width:100%;margin-top:6px;">
+          Create SmartBank Account <i class="bi bi-person-plus-fill"></i>
+        </button>
+      </form>
+
+      <p style="text-align:center;margin-top:18px;font-size:0.88rem;color:var(--slate-600);">
+        Already registered? <a href="login.html" style="color:var(--teal-600);font-weight:600;">Sign in here</a>
+      </p>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/three-scenes.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

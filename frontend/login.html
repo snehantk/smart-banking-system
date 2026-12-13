@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login | SmartBank</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="auth-page">
+  <canvas id="ambient-bg-canvas"></canvas>
+
+  <div class="auth-wrapper">
+    <div class="auth-aside">
+      <div>
+        <a href="index.html" class="brand-lockup" style="margin-bottom:32px;">
+          <img src="assets/logo.svg" alt="SmartBank Logo" />
+          <div>
+            <div class="brand-title">SmartBank</div>
+            <div class="brand-sub">FinTech Suite</div>
+          </div>
+        </a>
+        <h2 style="font-size:1.75rem;margin-bottom:12px;">Welcome back to intelligent banking.</h2>
+        <p style="color:var(--slate-300);font-size:0.93rem;">
+          Sign in securely with encrypted authentication and role-based access control.
+        </p>
+      </div>
+
+      <div style="font-size:0.82rem;color:var(--slate-400);border-top:1px solid rgba(255,255,255,0.1);padding-top:16px;">
+        <i class="bi bi-info-circle" style="color:var(--teal-400);"></i> SmartBank Digital Banking &mdash; Protected accounts &amp; instant transactions.
+      </div>
+    </div>
+
+    <div class="auth-form-pane">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;">
+        <h1 style="font-size:1.5rem;color:var(--navy-900);">Sign In</h1>
+        <a href="index.html" style="font-size:0.85rem;color:var(--teal-600);font-weight:600;"><i class="bi bi-arrow-left"></i> Home</a>
+      </div>
+
+      <div class="portal-toggle" role="tablist">
+        <button type="button" id="tab-customer-login" class="active">Customer Login</button>
+        <button type="button" id="tab-admin-login">Admin Portal</button>
+      </div>
+
+      <div id="auth-error-box" class="alert-banner danger" style="display:none;"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="login-email">Email Address</label>
+          <input type="email" id="login-email" class="form-control" placeholder="you@smartbank.demo" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="login-password">Password</label>
+          <input type="password" id="login-password" class="form-control" placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" id="login-submit-btn" class="btn btn-primary" style="width:100%;margin-top:6px;">
+          Sign In <i class="bi bi-box-arrow-in-right"></i>
+        </button>
+      </form>
+
+      <p style="text-align:center;margin-top:18px;font-size:0.88rem;color:var(--slate-600);">
+        Don't have an account? <a href="register.html" style="color:var(--teal-600);font-weight:600;">Create one now</a>
+      </p>
+
+      <div class="demo-credentials-box">
+        <strong><i class="bi bi-lightning-charge-fill"></i> Quick Demo Accounts:</strong>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;">
+          <button type="button" id="fill-demo-user" class="btn btn-sm btn-outline">Fill Customer (aarav@smartbank.demo)</button>
+          <button type="button" id="fill-demo-admin" class="btn btn-sm btn-outline">Fill Admin (admin@smartbank.demo)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/three-scenes.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>

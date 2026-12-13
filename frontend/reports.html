@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Reports &amp; Analytics | SmartBank</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+
+    <div class="main-workspace">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content-body">
+        <!-- Date Filter & Export Actions -->
+        <section class="panel-card" style="margin-bottom:24px;">
+          <div class="panel-header" style="margin-bottom:10px;">
+            <div class="panel-title"><i class="bi bi-calendar-range" style="color:var(--teal-600);"></i> Report Period &amp; Exports</div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+              <button type="button" id="export-csv-btn" class="btn btn-outline btn-sm"><i class="bi bi-filetype-csv"></i> Download CSV</button>
+              <button type="button" id="export-pdf-btn" class="btn btn-primary btn-sm"><i class="bi bi-file-earmark-pdf-fill"></i> Download PDF</button>
+            </div>
+          </div>
+
+          <div class="filter-bar" style="margin-bottom:0;">
+            <label style="font-size:0.84rem;font-weight:600;color:var(--slate-600);">From:</label>
+            <input type="date" id="rep-start" class="form-control" />
+            <label style="font-size:0.84rem;font-weight:600;color:var(--slate-600);">To:</label>
+            <input type="date" id="rep-end" class="form-control" />
+            <button type="button" id="rep-generate-btn" class="btn btn-navy btn-sm"><i class="bi bi-arrow-repeat"></i> Generate Report</button>
+          </div>
+        </section>
+
+        <!-- Summary KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Period Income</span><div class="kpi-icon" style="background:#d1fae5;color:#059669;"><i class="bi bi-cash"></i></div></div>
+            <div class="kpi-value" id="rep-income" style="color:#059669;">₹0.00</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Period Expenses</span><div class="kpi-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-cart"></i></div></div>
+            <div class="kpi-value" id="rep-expense" style="color:#dc2626;">₹0.00</div>
+          </div>
+          <div class="kpi-card primary-gradient">
+            <div class="kpi-top"><span class="kpi-label">Net Savings (Rate)</span><div class="kpi-icon" style="background:rgba(45,212,191,0.2);color:var(--teal-400);"><i class="bi bi-graph-up"></i></div></div>
+            <div class="kpi-value" id="rep-savings">₹0.00</div>
+            <div class="kpi-foot" id="rep-savings-rate">Savings rate: 0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-top"><span class="kpi-label">Bank Transactions</span><div class="kpi-icon" style="background:#dbeafe;color:#1d4ed8;"><i class="bi bi-arrow-left-right"></i></div></div>
+            <div class="kpi-value" id="rep-tx-count">0</div>
+            <div class="kpi-foot" id="rep-tx-vol">Deposits / Transfers</div>
+          </div>
+        </section>
+
+        <!-- Analytics Charts (Bar, Doughnut, Pie, Line) -->
+        <section class="grid-equal-2">
+          <div class="panel-card">
+            <div class="panel-header"><div class="panel-title"><i class="bi bi-bar-chart-fill" style="color:var(--teal-600);"></i> Income vs Expense Comparison (Bar)</div></div>
+            <div class="chart-box"><canvas id="rep-bar-chart"></canvas></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><div class="panel-title"><i class="bi bi-pie-chart-fill" style="color:var(--teal-600);"></i> Category Expense Analysis (Doughnut)</div></div>
+            <div class="chart-box"><canvas id="rep-expense-doughnut"></canvas></div>
+          </div>
+        </section>
+
+        <section class="grid-equal-2">
+          <div class="panel-card">
+            <div class="panel-header"><div class="panel-title"><i class="bi bi-pie-chart" style="color:var(--teal-600);"></i> Income Sources Breakdown (Pie)</div></div>
+            <div class="chart-box"><canvas id="rep-income-pie"></canvas></div>
+          </div>
+          <div class="panel-card">
+            <div class="panel-header"><div class="panel-title"><i class="bi bi-activity" style="color:var(--teal-600);"></i> Monthly Savings Trend (Line)</div></div>
+            <div class="chart-box"><canvas id="rep-savings-line"></canvas></div>
+          </div>
+        </section>
+
+        <!-- Budget Utilization & Savings Analysis -->
+        <section class="grid-equal-2" style="margin-bottom:24px;">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-speedometer2" style="color:var(--teal-600);"></i> Budget Utilization</div>
+            </div>
+            <div id="rep-budget-table" class="table-wrap">
+              <div class="loading-state"><div class="spinner"></div>Loading budgets...</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-piggy-bank-fill" style="color:var(--teal-600);"></i> Savings Goals Analysis</div>
+            </div>
+            <div id="rep-goals-table" class="table-wrap">
+              <div class="loading-state"><div class="spinner"></div>Loading savings analysis...</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Transaction Summary -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i class="bi bi-table" style="color:var(--teal-600);"></i> Transaction Summary (Selected Period)</div>
+          </div>
+          <div id="rep-tx-table" class="table-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading report data...</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/reports.js"></script>
+</body>
+</html>

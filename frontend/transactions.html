@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transactions | SmartBank</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+
+    <div class="main-workspace">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content-body">
+        <!-- Action Forms Panel -->
+        <section class="panel-card" style="margin-bottom:24px;">
+          <div class="tabs-bar">
+            <button type="button" class="tab-btn active" data-tx-tab="deposit"><i class="bi bi-plus-circle"></i> Deposit Money</button>
+            <button type="button" class="tab-btn" data-tx-tab="withdraw"><i class="bi bi-dash-circle"></i> Withdraw Money</button>
+            <button type="button" class="tab-btn" data-tx-tab="transfer"><i class="bi bi-send"></i> Transfer Money</button>
+          </div>
+
+          <!-- Deposit Form -->
+          <form id="form-deposit" class="tx-tab-pane">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="dep-account">Select Account</label>
+                <select id="dep-account" class="form-control account-dropdown" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="dep-amount">Amount (₹)</label>
+                <input type="number" id="dep-amount" class="form-control" min="1" step="0.01" placeholder="e.g. 5000" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="dep-desc">Description (Optional)</label>
+              <input type="text" id="dep-desc" class="form-control" placeholder="e.g. Monthly savings deposit" />
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Execute Simulated Deposit</button>
+          </form>
+
+          <!-- Withdraw Form -->
+          <form id="form-withdraw" class="tx-tab-pane" style="display:none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="wd-account">Select Account</label>
+                <select id="wd-account" class="form-control account-dropdown" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="wd-amount">Amount (₹)</label>
+                <input type="number" id="wd-amount" class="form-control" min="1" step="0.01" placeholder="e.g. 2000" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="wd-desc">Description (Optional)</label>
+              <input type="text" id="wd-desc" class="form-control" placeholder="e.g. ATM cash withdrawal" />
+            </div>
+            <button type="submit" class="btn btn-navy"><i class="bi bi-cash"></i> Execute Simulated Withdrawal</button>
+          </form>
+
+          <!-- Transfer Form -->
+          <form id="form-transfer" class="tx-tab-pane" style="display:none;">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="tr-sender">From Account</label>
+                <select id="tr-sender" class="form-control account-dropdown" required></select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tr-receiver">Destination Account Number</label>
+                <div style="display:flex;gap:8px;">
+                  <input type="text" id="tr-receiver" class="form-control mono" placeholder="e.g. SB1000389120" required />
+                  <button type="button" id="verify-recipient-btn" class="btn btn-outline btn-sm">Verify</button>
+                </div>
+                <small id="recipient-verify-msg" style="display:block;margin-top:4px;font-size:0.78rem;color:var(--slate-500);">
+                  Demo recipient: <span class="mono" style="cursor:pointer;color:var(--teal-600);text-decoration:underline;" id="fill-demo-recipient">SB1000389120</span> (Priya Nair)
+                </small>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="tr-amount">Amount (₹)</label>
+                <input type="number" id="tr-amount" class="form-control" min="1" step="0.01" placeholder="e.g. 1500" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="tr-desc">Remarks</label>
+                <input type="text" id="tr-desc" class="form-control" placeholder="e.g. Rent / Bill split" />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-send-check"></i> Transfer Funds Atomically</button>
+          </form>
+        </section>
+
+        <!-- Transaction History -->
+        <section class="panel-card">
+          <div class="panel-header">
+            <div class="panel-title"><i class="bi bi-list-ul" style="color:var(--teal-600);"></i> Transaction History</div>
+          </div>
+
+          <div class="filter-bar">
+            <input type="text" id="tx-search" class="form-control" placeholder="Search Ref, account, note..." style="min-width:220px;" />
+            <select id="tx-type-filter" class="form-control">
+              <option value="ALL">All Types</option>
+              <option value="DEPOSIT">Deposit</option>
+              <option value="WITHDRAWAL">Withdrawal</option>
+              <option value="TRANSFER">Transfer</option>
+            </select>
+            <input type="date" id="tx-start-date" class="form-control" title="Start Date" />
+            <input type="date" id="tx-end-date" class="form-control" title="End Date" />
+            <button type="button" id="tx-filter-btn" class="btn btn-primary btn-sm"><i class="bi bi-funnel"></i> Apply</button>
+            <button type="button" id="tx-reset-btn" class="btn btn-outline btn-sm">Reset</button>
+          </div>
+
+          <div id="tx-table-wrap" class="table-wrap">
+            <div class="loading-state"><div class="spinner"></div>Loading transaction history...</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Transaction Receipt Modal -->
+  <div id="tx-detail-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem;"><i class="bi bi-receipt" style="color:var(--teal-600);"></i> Transaction Details</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="close-tx-modal"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <div class="modal-body" id="tx-detail-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary btn-sm" id="ok-tx-modal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/api.js"></script>
+  <script src="js/transactions.js"></script>
+</body>
+</html>

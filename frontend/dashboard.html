@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | SmartBank</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/dashboard.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside id="app-sidebar" class="sidebar"></aside>
+
+    <div class="main-workspace">
+      <header id="app-topbar" class="topbar"></header>
+
+      <main class="content-body">
+        <!-- KPI Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card primary-gradient">
+            <div class="kpi-top">
+              <span class="kpi-label">Total Account Balance</span>
+              <div class="kpi-icon" style="background:rgba(45,212,191,0.18);color:var(--teal-400);"><i class="bi bi-wallet-fill"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-balance">₹0.00</div>
+            <div class="kpi-foot" id="kpi-accounts-count">Loading accounts...</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Monthly Income</span>
+              <div class="kpi-icon" style="background:#d1fae5;color:#059669;"><i class="bi bi-graph-up-arrow"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-income" style="color:#059669;">₹0.00</div>
+            <div class="kpi-foot">Current calendar month</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Monthly Expenses</span>
+              <div class="kpi-icon" style="background:#fee2e2;color:#dc2626;"><i class="bi bi-graph-down-arrow"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-expenses" style="color:#dc2626;">₹0.00</div>
+            <div class="kpi-foot">Tracked personal spending</div>
+          </div>
+
+          <div class="kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Monthly Net Savings</span>
+              <div class="kpi-icon" style="background:var(--teal-100);color:var(--teal-600);"><i class="bi bi-piggy-bank-fill"></i></div>
+            </div>
+            <div class="kpi-value" id="kpi-savings" style="color:var(--navy-900);">₹0.00</div>
+            <div class="kpi-foot" id="kpi-goals-total">Goals saved: ₹0.00</div>
+          </div>
+        </section>
+
+        <!-- Quick Actions -->
+        <section class="panel-card" style="margin-bottom:24px;">
+          <div class="panel-header" style="margin-bottom:12px;">
+            <div class="panel-title"><i class="bi bi-lightning-charge-fill" style="color:var(--teal-600);"></i> Quick Actions</div>
+          </div>
+          <div class="quick-actions">
+            <a href="transactions.html?tab=deposit" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Deposit Money</a>
+            <a href="transactions.html?tab=withdraw" class="btn btn-navy btn-sm"><i class="bi bi-dash-circle"></i> Withdraw Money</a>
+            <a href="transactions.html?tab=transfer" class="btn btn-outline btn-sm"><i class="bi bi-send"></i> Transfer Funds</a>
+            <a href="expenses.html" class="btn btn-outline btn-sm"><i class="bi bi-receipt"></i> Log Income / Expense</a>
+            <a href="budgets.html" class="btn btn-outline btn-sm"><i class="bi bi-sliders"></i> Manage Budgets</a>
+            <button type="button" id="open-complaint-modal-btn" class="btn btn-outline btn-sm"><i class="bi bi-life-preserver"></i> Raise Support Ticket</button>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid-2">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-bar-chart-fill" style="color:var(--teal-600);"></i> Income vs Expenses (6 Months)</div>
+              <a href="reports.html" class="btn btn-sm btn-outline">Full Analytics</a>
+            </div>
+            <div class="chart-box">
+              <canvas id="dash-income-expense-chart"></canvas>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-credit-card-2-front-fill" style="color:var(--teal-600);"></i> Primary SmartCard</div>
+              <a href="accounts.html" class="btn btn-sm btn-outline">All Accounts</a>
+            </div>
+            <div id="dash-card-3d" class="card-3d-box" style="margin-bottom:14px;"></div>
+            <div id="dash-account-details" style="font-size:0.86rem;color:var(--slate-600);"></div>
+          </div>
+        </section>
+
+        <!-- Spending & Recent Transactions -->
+        <section class="grid-2">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-clock-history" style="color:var(--teal-600);"></i> Recent Bank Transactions</div>
+              <a href="transactions.html" class="btn btn-sm btn-outline">View All</a>
+            </div>
+            <div class="table-wrap" id="dash-recent-tx">
+              <div class="loading-state"><div class="spinner"></div>Loading transactions...</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-pie-chart-fill" style="color:var(--teal-600);"></i> Monthly Spending Breakdown</div>
+            </div>
+            <div class="chart-box">
+              <canvas id="dash-spending-chart"></canvas>
+            </div>
+          </div>
+        </section>
+
+        <!-- Budgets & Savings Goals -->
+        <section class="grid-equal-2">
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-speedometer2" style="color:var(--teal-600);"></i> Monthly Budget Progress</div>
+              <a href="budgets.html" class="btn btn-sm btn-outline">Manage</a>
+            </div>
+            <div id="dash-budgets-list">
+              <div class="loading-state"><div class="spinner"></div>Loading budgets...</div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <div class="panel-title"><i class="bi bi-trophy-fill" style="color:var(--teal-600);"></i> Savings Goals Progress</div>
+              <a href="savings.html" class="btn btn-sm btn-outline">Manage</a>
+            </div>
+            <div id="dash-goals-list">
+              <div class="loading-state"><div class="spinner"></div>Loading savings goals...</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Support Complaint Modal -->
+  <div id="complaint-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 style="font-size:1.05rem;">Raise Customer Support Ticket</h3>
+        <button type="button" class="btn btn-sm btn-outline" id="close-complaint-modal"><i class="bi bi-x-lg"></i></button>
+      </div>
+      <form id="complaint-form">
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="comp-subject">Subject</label>
+            <input type="text" id="comp-subject" class="form-control" placeholder="e.g. Issue with transfer alert" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="comp-desc">Description</label>
+            <textarea id="comp-desc" rows="4" class="form-control" placeholder="Describe your query for the Admin team..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline btn-sm" id="cancel-complaint-modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm">Submit Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/three-scenes.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/dashboard.js"></script>
+</body>
+</html>
