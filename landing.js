@@ -4,15 +4,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const mobileBtn = document.getElementById('landing-mobile-btn');
   const navLinks = document.getElementById('landing-nav-links');
+  const navActions = document.querySelector('.nav-actions');
   if (mobileBtn && navLinks) {
-    mobileBtn.addEventListener('click', () => navLinks.classList.toggle('mobile-open'));
+    mobileBtn.addEventListener('click', () => {
+      const opening = !navLinks.classList.contains('mobile-open');
+      navLinks.classList.toggle('mobile-open', opening);
+      if (navActions) navActions.classList.toggle('mobile-open', opening);
+    });
+    navLinks.querySelectorAll('a').forEach(link => {
+      link.addEventListener('click', () => {
+        navLinks.classList.remove('mobile-open');
+        if (navActions) navActions.classList.remove('mobile-open');
+      });
+    });
   }
 
   const contactForm = document.getElementById('landing-contact-form');
   if (contactForm) {
     contactForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      SmartBankAPI.showToast('Thank you! Your inquiry has been noted for the academic demo team.', 'success');
+      SmartBankAPI.showToast('Thank you! Your inquiry has been received by SmartBank Customer Support.', 'success');
       contactForm.reset();
     });
   }
