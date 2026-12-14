@@ -73,10 +73,9 @@
 }
 
 .nav-item.active {
-  background: linear-gradient(90deg, rgba(20, 184, 166, 0.28), rgba(37, 99, 235, 0.16));
+  background: linear-gradient(90deg, rgba(13, 148, 136, 0.28), rgba(20, 184, 166, 0.1));
   color: var(--teal-400);
-  border: 1px solid rgba(45, 212, 191, 0.3);
-  border-left: 3px solid var(--teal-400);
+  border: 1px solid rgba(45, 212, 191, 0.25);
   font-weight: 600;
 }
 
@@ -395,7 +394,7 @@
 }
 
 .data-table tbody tr:hover {
-  background: #f3f8ff;
+  background: var(--slate-50);
 }
 
 /* Badges */
@@ -490,9 +489,8 @@
 }
 
 .tab-btn.active {
-  background: linear-gradient(135deg, var(--navy-900), var(--blue-600));
+  background: var(--navy-900);
   color: var(--white);
-  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.22);
 }
 
 /* Filter Bar */
