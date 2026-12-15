@@ -1,4 +1,0 @@
--------------------------------------------------------------------------------
-Test set: com.smartbanking.SmartBankingIntegrationTest
--------------------------------------------------------------------------------
-Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.504 s - in com.smartbanking.SmartBankingIntegrationTest
