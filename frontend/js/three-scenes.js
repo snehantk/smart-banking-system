@@ -167,17 +167,25 @@ const SmartBank3D = (() => {
         scene.add(mesh);
       }
 
-      // Interactive pointer tilt
+      // Interactive pointer & touch tilt
       let targetX = 0;
       let targetY = 0;
-      container.addEventListener('pointermove', (e) => {
+      const updateTilt = (clientX, clientY) => {
         const rect = container.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
         targetY = nx * 0.55;
         targetX = ny * 0.35;
-      });
+      };
+      container.addEventListener('pointermove', (e) => updateTilt(e.clientX, e.clientY));
+      container.addEventListener('touchmove', (e) => {
+        if (e.touches && e.touches[0]) updateTilt(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
       container.addEventListener('pointerleave', () => {
+        targetX = 0;
+        targetY = 0;
+      });
+      container.addEventListener('touchend', () => {
         targetX = 0;
         targetY = 0;
       });
@@ -343,12 +351,16 @@ const SmartBank3D = (() => {
 
       let targetRx = 0.06;
       let targetRy = -0.14;
-      const onPointerMove = (e) => {
+      const updateCardTilt = (clientX, clientY) => {
         const rect = container.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        const nx = ((clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((clientY - rect.top) / rect.height) * 2 - 1;
         targetRy = nx * 0.45;
         targetRx = ny * 0.32;
+      };
+      const onPointerMove = (e) => updateCardTilt(e.clientX, e.clientY);
+      const onTouchMove = (e) => {
+        if (e.touches && e.touches[0]) updateCardTilt(e.touches[0].clientX, e.touches[0].clientY);
       };
       const onPointerLeave = () => {
         targetRx = 0.06;
@@ -363,7 +375,9 @@ const SmartBank3D = (() => {
       };
 
       container.addEventListener('pointermove', onPointerMove);
+      container.addEventListener('touchmove', onTouchMove, { passive: true });
       container.addEventListener('pointerleave', onPointerLeave);
+      container.addEventListener('touchend', onPointerLeave);
       window.addEventListener('resize', onResize);
 
       let t = 0;
@@ -384,7 +398,9 @@ const SmartBank3D = (() => {
         disposed = true;
         if (animId) cancelAnimationFrame(animId);
         container.removeEventListener('pointermove', onPointerMove);
+        container.removeEventListener('touchmove', onTouchMove);
         container.removeEventListener('pointerleave', onPointerLeave);
+        container.removeEventListener('touchend', onPointerLeave);
         window.removeEventListener('resize', onResize);
         cardGeo.dispose();
         frontTex.dispose();

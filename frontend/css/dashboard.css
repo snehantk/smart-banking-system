@@ -5,6 +5,7 @@
 .app-shell {
   display: flex;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--slate-100);
 }
 
@@ -54,11 +55,18 @@
   align-items: center;
   gap: 12px;
   padding: 11px 14px;
+  min-height: 44px;
   border-radius: var(--radius-md);
   color: var(--slate-300);
   font-size: 0.9rem;
   font-weight: 500;
   transition: var(--transition);
+  touch-action: manipulation;
+}
+
+.nav-item:active {
+  transform: scale(0.97);
+  background: rgba(45, 212, 191, 0.22);
 }
 
 .nav-item i {
@@ -236,6 +244,11 @@
   box-shadow: var(--shadow-md);
 }
 
+.kpi-card:active {
+  transform: scale(0.985);
+  box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.22), var(--shadow-md);
+}
+
 .kpi-card.primary-gradient {
   background: radial-gradient(circle at 88% 15%, rgba(45, 212, 191, 0.22), transparent 46%),
               linear-gradient(135deg, var(--navy-950) 0%, var(--navy-800) 60%, #115e59 100%);
@@ -349,6 +362,7 @@
   position: relative;
   overflow: hidden;
   cursor: grab;
+  touch-action: pan-y;
 }
 
 .card-3d-box:active {
@@ -367,7 +381,9 @@
 /* Data Tables */
 .table-wrap {
   width: 100%;
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .data-table {
@@ -479,6 +495,7 @@
 
 .tab-btn {
   padding: 9px 16px;
+  min-height: 42px;
   border-radius: var(--radius-md);
   border: 1px solid transparent;
   background: var(--white);
@@ -487,6 +504,12 @@
   font-size: 0.88rem;
   cursor: pointer;
   transition: var(--transition);
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+
+.tab-btn:active {
+  transform: scale(0.96);
 }
 
 .tab-btn.active {
@@ -558,6 +581,8 @@
 @media (max-width: 960px) {
   .sidebar {
     width: 268px;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
     transform: translateX(-100%);
   }
   .sidebar.open {
@@ -568,18 +593,38 @@
   }
   .sidebar-toggle-btn {
     display: inline-flex;
+    min-width: 44px;
+    min-height: 44px;
+    align-items: center;
+    justify-content: center;
   }
   .sidebar-close-btn {
     display: inline-flex;
+    min-width: 40px;
+    min-height: 40px;
+    align-items: center;
+    justify-content: center;
   }
   .content-body {
-    padding: 18px 16px 32px;
+    padding: 18px max(16px, env(safe-area-inset-right)) max(32px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  }
+}
+
+@media (max-width: 768px) {
+  .tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar {
+    display: none;
   }
 }
 
 @media (max-width: 600px) {
   .topbar {
-    padding: 12px 14px;
+    padding: max(12px, env(safe-area-inset-top)) 14px 12px;
   }
   .page-title {
     font-size: 1.05rem;
@@ -605,5 +650,24 @@
   }
   .quick-actions .btn {
     flex: 1 1 calc(50% - 6px);
+    min-height: 44px;
+  }
+}
+
+/* Tactile Touch Rules for iOS / Android / Tablet */
+@media (hover: none) and (pointer: coarse) {
+  .kpi-card:hover {
+    transform: none;
+  }
+  .kpi-card:active {
+    transform: scale(0.98);
+    box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.28);
+  }
+  .sidebar-toggle-btn:active, .sidebar-close-btn:active {
+    transform: scale(0.92);
+    background: rgba(20, 184, 166, 0.2);
+  }
+  .data-table tbody tr:active {
+    background: #e6f4f1;
   }
 }
