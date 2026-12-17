@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartBank | Smart Banking &amp; Financial Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body class="landing-body">
+
+  <!-- Entrance Graphics Curtain (active when opened from Welcome Logo) -->
+  <div id="site-enter-curtain" class="site-enter-curtain" aria-hidden="true">
+    <div class="curtain-core">
+      <img src="assets/logo.svg" alt="SmartBank" />
+      <div class="curtain-ring"></div>
+    </div>
+  </div>
+
+  <!-- Navigation -->
+  <header class="landing-nav">
+    <div class="nav-container">
+      <a href="#home" class="brand-lockup">
+        <img src="assets/logo.svg" alt="SmartBank Logo" />
+        <div>
+          <div class="brand-title">SmartBank</div>
+          <div class="brand-sub">Smart Banking &amp; Finance</div>
+        </div>
+      </a>
+
+      <ul class="nav-links" id="landing-nav-links">
+        <li><a href="#home">Home</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#contact">Contact</a></li>
+        <li><a href="login.html?portal=admin">Admin</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <a href="login.html" class="btn btn-glass btn-sm">Login</a>
+        <a href="register.html" class="btn btn-primary btn-sm">Register</a>
+      </div>
+
+      <button type="button" id="landing-mobile-btn" class="mobile-menu-btn" aria-label="Toggle Menu">
+        <i class="bi bi-list"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero-section">
+    <canvas id="ambient-bg-canvas"></canvas>
+    <div class="hero-grid">
+      <div>
+        <div class="hero-pill">
+          <i class="bi bi-shield-check"></i> Unified Digital Banking &amp; Personal Finance Platform
+        </div>
+        <h1 class="hero-title">
+          Your Money. Your Control.<br /><span>One Smart Platform.</span>
+        </h1>
+        <p class="hero-desc">
+          Manage simulated bank accounts, execute atomic transfers, track income and expenses, enforce smart monthly
+          budgets, monitor savings goals, and export visual analytics in one unified platform.
+        </p>
+        <div class="hero-cta">
+          <a href="register.html" class="btn btn-primary btn-lg">
+            Get Started <i class="bi bi-arrow-right"></i>
+          </a>
+          <a href="#features" class="btn btn-glass btn-lg">
+            <i class="bi bi-compass"></i> Explore Features
+          </a>
+        </div>
+
+        <div class="hero-metrics">
+          <div class="hero-metric">
+            <strong>Atomic</strong>
+            <span>Simulated Account Transfers</span>
+          </div>
+          <div class="hero-metric">
+            <strong>Interactive</strong>
+            <span>Smart Financial Visuals</span>
+          </div>
+          <div class="hero-metric">
+            <strong>PDF &amp; CSV</strong>
+            <span>Instant Analytics Exports</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-3d-stage">
+        <div id="landing-hero-3d" class="hero-3d-canvas-wrap"></div>
+        <div class="hero-3d-overlay-badge">
+          <span><i class="bi bi-gem" style="color:var(--teal-400);"></i> SmartVault Digital Emblem</span>
+          <span>Move cursor to rotate</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="section section-muted">
+    <div class="section-container">
+      <div class="section-head">
+        <span class="section-eyebrow">Platform Capabilities</span>
+        <h2>Everything You Need for Smarter Money Management</h2>
+        <p>Designed to seamlessly integrate core digital banking workflows with intelligent personal financial
+          analytics.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-bank"></i></div>
+          <h3>Multi-Account Banking</h3>
+          <p>View masked account numbers, real-time simulated balances, account status, and interactive virtual debit
+            card previews.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-arrow-left-right"></i></div>
+          <h3>Atomic Deposits &amp; Transfers</h3>
+          <p>Deposit, withdraw, and transfer funds between accounts with balance validation, pessimistic locking, and
+            full receipt history.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-cash-coin"></i></div>
+          <h3>Income &amp; Expense Tracking</h3>
+          <p>Log, edit, categorize, and analyze daily earnings and expenses across Salary, Freelancing, Food, Bills, and
+            more.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-speedometer2"></i></div>
+          <h3>Smart Budget Alerts</h3>
+          <p>Set monthly category limits and monitor progress bars with automatic warnings when spending approaches or
+            exceeds targets.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-piggy-bank"></i></div>
+          <h3>Goal-Driven Savings</h3>
+          <p>Create savings targets with deadlines, make contributions directly from your accounts, and celebrate
+            milestones.</p>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon"><i class="bi bi-file-earmark-bar-graph"></i></div>
+          <h3>Reports &amp; Admin Governance</h3>
+          <p>Interactive financial visualizations with date-range filtering, CSV/PDF downloads, and a dedicated
+            role-secured Admin console.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="section">
+    <div class="section-container">
+      <div class="about-grid">
+        <div>
+          <span class="section-eyebrow">About SmartBank</span>
+          <h2 style="font-size:2.1rem;color:var(--navy-900);margin-bottom:14px;">Modern Digital Banking &amp;
+            Intelligent Wealth Control</h2>
+          <p style="color:var(--slate-600);margin-bottom:16px;">
+            <strong>SmartBank</strong> brings everyday digital banking and personal financial management together in one
+            unified platform — empowering customers to manage Savings, Current, and Salary accounts, execute instant
+            transfers, control monthly budgets, and reach savings goals effortlessly.
+          </p>
+          <p style="color:var(--slate-600);margin-bottom:22px;">
+            <strong>Banking Reliability:</strong> Every deposit, withdrawal, and fund transfer is safeguarded by strict
+            balance verification, encrypted access control, and instant digital receipts so you remain in complete
+            command of your finances.
+          </p>
+          <a href="login.html" class="btn btn-navy">Sign In to Online Banking <i
+              class="bi bi-box-arrow-in-right"></i></a>
+        </div>
+
+        <div class="about-panel">
+          <h3 style="font-size:1.3rem;margin-bottom:8px;">Platform Architecture &amp; Security</h3>
+          <p style="color:var(--slate-300);font-size:0.9rem;">Clean multi-tier separation across customer workspace,
+            secure API services, and relational storage.</p>
+          <ul class="about-list">
+            <li><i class="bi bi-check-circle-fill"></i> <span><strong>Unified Banking:</strong> Multi-account
+                management, masked card previews, and instant transaction receipts</span></li>
+            <li><i class="bi bi-check-circle-fill"></i> <span><strong>Role-Based Security:</strong> Encrypted
+                authentication, isolated user data, and separate Admin governance</span></li>
+            <li><i class="bi bi-check-circle-fill"></i> <span><strong>Atomic Processing:</strong> Consistent balance
+                updates with strict validation and complete audit trails</span></li>
+            <li><i class="bi bi-check-circle-fill"></i> <span><strong>Financial Intelligence:</strong> Automated budget
+                threshold alerts, goal tracking, and exportable reports</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact Section -->
+  <section id="contact" class="section section-muted">
+    <div class="section-container">
+      <div class="section-head">
+        <span class="section-eyebrow">Customer Support</span>
+        <h2>24/7 Digital Banking &amp; Branch Support</h2>
+        <p>Need assistance with your accounts, fund transfers, cards, or financial reports? Reach our banking support
+          desk anytime.</p>
+      </div>
+
+      <div class="contact-grid">
+        <div class="contact-card">
+          <h3 style="color:var(--navy-900);margin-bottom:16px;">Bank Information</h3>
+          <div style="display:grid;gap:16px;color:var(--slate-600);font-size:0.94rem;">
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <i class="bi bi-building" style="color:var(--teal-600);font-size:1.2rem;"></i>
+              <div><strong>Corporate Head Office</strong><br />SmartBank Financial Tower, MG Road Financial District,
+                Bengaluru - 560001</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <i class="bi bi-clock-fill" style="color:var(--teal-600);font-size:1.2rem;"></i>
+              <div><strong>Banking &amp; Service Hours</strong><br />24/7 Online Banking &amp; Instant Transfers &bull;
+                Branch Hours: Mon&ndash;Sat, 9:30 AM &ndash; 5:30 PM</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <i class="bi bi-envelope-fill" style="color:var(--teal-600);font-size:1.2rem;"></i>
+              <div><strong>Customer Care &amp; Helpline</strong><br />support@smartbank.demo &bull; Toll-Free:
+                1800-200-4580</div>
+            </div>
+            <div style="display:flex;gap:12px;align-items:flex-start;">
+              <i class="bi bi-shield-lock-fill" style="color:var(--teal-600);font-size:1.2rem;"></i>
+              <div><strong>IFSC &amp; Support Tickets</strong><br />IFSC: <span class="mono">SMBK0001024</span> &bull;
+                Registered customers can raise trackable support tickets directly inside their dashboard.</div>
+            </div>
+          </div>
+        </div>
+
+        <form id="landing-contact-form" class="contact-card">
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="contact-name">Your Name</label>
+              <input type="text" id="contact-name" class="form-control" placeholder="e.g. Aarav Sharma" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="contact-email">Email Address</label>
+              <input type="email" id="contact-email" class="form-control" placeholder="name@example.com" required />
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact-subject">Subject</label>
+            <input type="text" id="contact-subject" class="form-control"
+              placeholder="Account, transfer, or card inquiry" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="contact-msg">Message</label>
+            <textarea id="contact-msg" rows="3" class="form-control" placeholder="Write your message..."
+              required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">
+            Send Message <i class="bi bi-send"></i>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="landing-footer">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-lockup" style="margin-bottom:12px;">
+          <img src="assets/logo.svg" alt="SmartBank Logo" />
+          <div>
+            <div class="brand-title">SmartBank</div>
+            <div class="brand-sub">Smart Banking &amp; Finance</div>
+          </div>
+        </div>
+        <p style="font-size:0.86rem;color:var(--slate-400);max-width:300px;">
+          Next-generation digital banking and personal financial management platform uniting core banking services with
+          smart wealth analytics.
+        </p>
+      </div>
+
+      <div>
+        <h4>Platform</h4>
+        <ul class="footer-links">
+          <li><a href="dashboard.html">User Dashboard</a></li>
+          <li><a href="accounts.html">Account Management</a></li>
+          <li><a href="transactions.html">Money Transfers</a></li>
+          <li><a href="reports.html">Financial Reports</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Finance Tools</h4>
+        <ul class="footer-links">
+          <li><a href="expenses.html">Income &amp; Expenses</a></li>
+          <li><a href="budgets.html">Monthly Budgets</a></li>
+          <li><a href="savings.html">Savings Goals</a></li>
+          <li><a href="admin.html">Admin Dashboard</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4>Access</h4>
+        <ul class="footer-links">
+          <li><a href="login.html">Customer Login</a></li>
+          <li><a href="register.html">Create Account</a></li>
+          <li><a href="login.html?portal=admin">Admin Login</a></li>
+          <li><a href="index.html">Welcome Screen</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 SmartBank &mdash; Smart Banking &amp; Financial Management System.</span>
+      <span>Simulated Digital Banking Environment &bull; Instant Receipts &amp; Analytics</span>
+    </div>
+  </footer>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/three-scenes.js"></script>
+  <script src="js/landing.js"></script>
+</body>
+
+</html>

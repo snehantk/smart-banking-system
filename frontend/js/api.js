@@ -258,7 +258,7 @@ const SmartBankAPI = (() => {
     if (sidebarEl) {
       sidebarEl.innerHTML = `
         <div class="sidebar-header">
-          <a href="index.html" class="brand-lockup">
+          <a href="home.html" class="brand-lockup">
             <img src="assets/logo.svg" alt="SmartBank Logo" />
             <div>
               <div class="brand-title">SmartBank</div>
@@ -270,7 +270,7 @@ const SmartBankAPI = (() => {
         <nav class="sidebar-nav">
           ${navItemsHtml}
           <div class="sidebar-section-label">Quick Links</div>
-          <a class="nav-item" href="index.html"><i class="bi bi-house-door"></i><span>Landing Page</span></a>
+          <a class="nav-item" href="home.html"><i class="bi bi-house-door"></i><span>Landing Page</span></a>
         </nav>
         <div class="sidebar-footer">
           <div class="demo-pill"><i class="bi bi-shield-check"></i> SmartBank Secure Session</div>

@@ -191,15 +191,19 @@ const SmartBank3D = (() => {
       });
 
       let clockTime = 0;
+      let introBoost = 1.0;
       const animate = () => {
         requestAnimationFrame(animate);
         clockTime += 0.018;
+        introBoost = Math.max(0, introBoost - 0.018);
+        const s = 1 - introBoost * 0.55;
+        root.scale.set(s, s, s);
 
-        root.rotation.y += 0.012 + (targetY - root.rotation.y) * 0.02;
+        root.rotation.y += 0.012 + introBoost * 0.09 + (targetY - root.rotation.y) * 0.02;
         root.rotation.x += (targetX - root.rotation.x) * 0.06;
         root.position.y = Math.sin(clockTime) * 0.14;
 
-        orbitRing.rotation.z += 0.006;
+        orbitRing.rotation.z += 0.006 + introBoost * 0.04;
 
         nodes.forEach((n, idx) => {
           const a = n.angle + clockTime * 0.7;
@@ -394,9 +398,142 @@ const SmartBank3D = (() => {
     }
   }
 
+  function initIntroPortal3D(canvasId) {
+    const canvas = document.getElementById(canvasId);
+    if (!canvas || !isWebGLAvailable()) {
+      return { triggerLaunch: (cb) => setTimeout(cb, 320) };
+    }
+
+    try {
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
+      camera.position.set(0, 0, 14);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.85));
+      const tealLight = new THREE.PointLight(0x2dd4bf, 2.2, 40);
+      tealLight.position.set(6, 5, 8);
+      scene.add(tealLight);
+      const goldLight = new THREE.PointLight(0xfbbf24, 1.6, 40);
+      goldLight.position.set(-6, -4, 6);
+      scene.add(goldLight);
+
+      const portalGroup = new THREE.Group();
+      scene.add(portalGroup);
+
+      // Outer & inner orbital torus rings behind the clickable logo
+      const outerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(4.4, 0.045, 16, 96),
+        new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0d9488, emissiveIntensity: 0.6, metalness: 0.7, roughness: 0.2 })
+      );
+      outerRing.rotation.x = 0.55;
+      portalGroup.add(outerRing);
+
+      const innerRing = new THREE.Mesh(
+        new THREE.TorusGeometry(3.5, 0.035, 16, 80),
+        new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.45, metalness: 0.8, roughness: 0.2 })
+      );
+      innerRing.rotation.y = 0.65;
+      portalGroup.add(innerRing);
+
+      // Floating geometric crystals
+      const crystals = [];
+      const crystalColors = [0x2dd4bf, 0x38bdf8, 0xfbbf24, 0x818cf8, 0x14b8a6, 0x60a5fa];
+      for (let i = 0; i < 10; i++) {
+        const mesh = new THREE.Mesh(
+          i % 2 === 0 ? new THREE.OctahedronGeometry(0.28, 0) : new THREE.IcosahedronGeometry(0.24, 0),
+          new THREE.MeshStandardMaterial({ color: crystalColors[i % crystalColors.length], metalness: 0.65, roughness: 0.22 })
+        );
+        const angle = (Math.PI * 2 * i) / 10;
+        const radius = 5.4 + (i % 3) * 1.1;
+        mesh.position.set(Math.cos(angle) * radius, Math.sin(angle) * (radius * 0.58), (Math.random() - 0.5) * 4);
+        crystals.push({ mesh, angle, radius, speed: 0.25 + (i % 3) * 0.12 });
+        scene.add(mesh);
+      }
+
+      // Ambient particle starfield
+      const pCount = 220;
+      const pGeo = new THREE.BufferGeometry();
+      const pPos = new Float32Array(pCount * 3);
+      for (let i = 0; i < pCount; i++) {
+        pPos[i * 3] = (Math.random() - 0.5) * 38;
+        pPos[i * 3 + 1] = (Math.random() - 0.5) * 24;
+        pPos[i * 3 + 2] = (Math.random() - 0.5) * 20;
+      }
+      pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
+      const particles = new THREE.Points(
+        pGeo,
+        new THREE.PointsMaterial({ color: 0x5eead4, size: 0.14, transparent: true, opacity: 0.72 })
+      );
+      scene.add(particles);
+
+      let mouseX = 0;
+      let mouseY = 0;
+      window.addEventListener('pointermove', (e) => {
+        mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+        mouseY = (e.clientY / window.innerHeight) * 2 - 1;
+      });
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      let launching = false;
+      let launchProgress = 0;
+      let t = 0;
+
+      const animate = () => {
+        requestAnimationFrame(animate);
+        t += 0.014;
+
+        const speedMult = launching ? (1 + launchProgress * 12) : 1;
+        outerRing.rotation.z += 0.004 * speedMult;
+        outerRing.rotation.y += 0.003 * speedMult;
+        innerRing.rotation.x -= 0.005 * speedMult;
+        innerRing.rotation.z -= 0.004 * speedMult;
+
+        portalGroup.rotation.y += (mouseX * 0.25 - portalGroup.rotation.y) * 0.04;
+        portalGroup.rotation.x += (-mouseY * 0.18 - portalGroup.rotation.x) * 0.04;
+
+        particles.rotation.y += 0.0012 * speedMult;
+        crystals.forEach((c, idx) => {
+          const a = c.angle + t * c.speed;
+          c.mesh.position.x = Math.cos(a) * c.radius * (launching ? 1 + launchProgress * 0.8 : 1);
+          c.mesh.position.y = Math.sin(a) * c.radius * 0.56 + Math.sin(t * 2 + idx) * 0.2;
+          c.mesh.rotation.x += 0.018 * speedMult;
+          c.mesh.rotation.y += 0.022 * speedMult;
+        });
+
+        if (launching) {
+          launchProgress = Math.min(1, launchProgress + 0.035);
+          camera.position.z = 14 - launchProgress * 10.5;
+          portalGroup.scale.setScalar(1 + launchProgress * 1.4);
+        }
+
+        renderer.render(scene, camera);
+      };
+      animate();
+
+      return {
+        triggerLaunch(callback) {
+          launching = true;
+          setTimeout(callback, 650);
+        }
+      };
+    } catch {
+      return { triggerLaunch: (cb) => setTimeout(cb, 320) };
+    }
+  }
+
   return {
     initAmbientMesh,
     initLandingHero3D,
-    initInteractiveCard3D
+    initInteractiveCard3D,
+    initIntroPortal3D
   };
 })();

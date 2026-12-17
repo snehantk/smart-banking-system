@@ -1,4 +1,13 @@
 document.addEventListener('DOMContentLoaded', () => {
+  const params = new URLSearchParams(window.location.search);
+  const curtain = document.getElementById('site-enter-curtain');
+  if (curtain && params.get('intro') === '1') {
+    curtain.classList.add('active');
+    setTimeout(() => {
+      curtain.classList.remove('active');
+    }, 900);
+  }
+
   SmartBank3D.initAmbientMesh('ambient-bg-canvas');
   SmartBank3D.initLandingHero3D('landing-hero-3d');
 
