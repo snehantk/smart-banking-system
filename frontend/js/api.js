@@ -11,7 +11,7 @@ const SmartBankAPI = (() => {
   const staticDevPorts = [':5500', ':5501', ':3000', ':5173', ':4200'];
   const isStaticHost = !origin || origin === 'null' || window.location.protocol === 'file:'
     || staticDevPorts.some(p => origin.includes(p)) || origin.includes('github.io');
-  const API_BASE = configuredApi || (isStaticHost ? 'http://localhost:8080/api' : `${origin}/api`);
+  const API_BASE = 'https://smart-banking-system-ezos.onrender.com/api';;
 
   const TOKEN_KEY = 'sb_auth_token';
   const USER_KEY = 'sb_auth_user';
