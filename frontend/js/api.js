@@ -3,17 +3,18 @@
  */
 
 const SmartBankAPI = (() => {
-  // Automatically use same-origin / localhost backend locally, and Render backend on GitHub Pages
+  // Automatically use same-origin / localhost backend locally, and Render backend on Vercel / GitHub Pages
+  const RENDER_API_BASE = 'https://smart-banking-system-ezos.onrender.com/api';
   const origin = window.location.origin;
   const metaApi = document.querySelector('meta[name="smartbank-api-base"]');
   const configuredApi = window.SMARTBANK_API_BASE || (metaApi && metaApi.content ? metaApi.content.trim() : '');
   const staticDevPorts = [':5500', ':5501', ':3000', ':5173', ':4200'];
   const isLocalFile = !origin || origin === 'null' || window.location.protocol === 'file:';
   const isStaticDevPort = staticDevPorts.some(p => origin.includes(p));
-  const isGitHubPages = origin.includes('github.io');
+  const isStaticProdHost = origin.includes('github.io') || origin.includes('vercel.app');
   const API_BASE = configuredApi || (
     (isLocalFile || isStaticDevPort) ? 'http://localhost:8080/api'
-    : isGitHubPages ? 'https://smart-banking-system-ezos.onrender.com/api'
+    : isStaticProdHost ? RENDER_API_BASE
     : `${origin}/api`
   );
 

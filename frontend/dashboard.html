@@ -16,10 +16,12 @@
       var t = sessionStorage.getItem('sb_auth_token');
       if (!t) return;
       var o = window.location.origin;
+      var m = document.querySelector('meta[name="smartbank-api-base"]');
+      var cfg = window.SMARTBANK_API_BASE || (m && m.content ? m.content.trim() : '');
       var p = [':5500',':5501',':3000',':5173',':4200'];
       var isDev = !o || o === 'null' || window.location.protocol === 'file:' || p.some(function(x){return o.indexOf(x)!==-1;});
-      var isGh = o.indexOf('github.io') !== -1;
-      var base = window.SMARTBANK_API_BASE || (isDev ? 'http://localhost:8080/api' : (isGh ? 'https://smart-banking-system-ezos.onrender.com/api' : o + '/api'));
+      var isStaticProd = o.indexOf('github.io') !== -1 || o.indexOf('vercel.app') !== -1;
+      var base = cfg || (isDev ? 'http://localhost:8080/api' : (isStaticProd ? 'https://smart-banking-system-ezos.onrender.com/api' : o + '/api'));
       window.__sbPrefetch = {
         path: '/dashboard',
         promise: fetch(base + '/dashboard', { headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' } })
