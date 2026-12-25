@@ -43,24 +43,29 @@ public class JwtUtil {
                 .compact();
     }
 
-    public String extractEmail(String token) {
-        return extractClaims(token).getSubject();
-    }
-
-    public boolean validateToken(String token) {
+    public Claims parseClaimsIfValid(String token) {
         try {
-            Claims claims = extractClaims(token);
-            return claims.getExpiration().after(new Date());
+            Claims claims = Jwts.parserBuilder()
+                    .setSigningKey(secretKey)
+                    .build()
+                    .parseClaimsJws(token)
+                    .getBody();
+            return claims.getExpiration().after(new Date()) ? claims : null;
         } catch (Exception ex) {
-            return false;
+            return null;
         }
     }
 
-    private Claims extractClaims(String token) {
+    public String extractEmail(String token) {
         return Jwts.parserBuilder()
                 .setSigningKey(secretKey)
                 .build()
                 .parseClaimsJws(token)
-                .getBody();
+                .getBody()
+                .getSubject();
+    }
+
+    public boolean validateToken(String token) {
+        return parseClaimsIfValid(token) != null;
     }
 }

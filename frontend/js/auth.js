@@ -1,5 +1,10 @@
 document.addEventListener('DOMContentLoaded', () => {
-  SmartBank3D.initAmbientMesh('ambient-bg-canvas');
+  const scheduleBg = window.requestIdleCallback || ((fn) => setTimeout(fn, 80));
+  scheduleBg(() => {
+    if (typeof SmartBank3D !== 'undefined') {
+      SmartBank3D.initAmbientMesh('ambient-bg-canvas');
+    }
+  });
 
   const params = new URLSearchParams(window.location.search);
   let isAdminPortal = params.get('portal') === 'admin';
@@ -68,10 +73,7 @@ document.addEventListener('DOMContentLoaded', () => {
           body: { email, password }
         });
         SmartBankAPI.setSession(res.token, res.user);
-        SmartBankAPI.showToast(`Welcome back, ${res.user.fullName}!`, 'success');
-        setTimeout(() => {
-          window.location.href = res.user.role === 'ROLE_ADMIN' ? 'admin.html' : 'dashboard.html';
-        }, 350);
+        window.location.href = res.user.role === 'ROLE_ADMIN' ? 'admin.html' : 'dashboard.html';
       } catch (err) {
         showError(err.message || 'Login failed. Please check your credentials.');
       } finally {
@@ -109,10 +111,7 @@ document.addEventListener('DOMContentLoaded', () => {
           body: { fullName, email, phone, password, confirmPassword }
         });
         SmartBankAPI.setSession(res.token, res.user);
-        SmartBankAPI.showToast('Account created with ₹10,000.00 simulated opening balance!', 'success');
-        setTimeout(() => {
-          window.location.href = 'dashboard.html';
-        }, 500);
+        window.location.href = 'dashboard.html';
       } catch (err) {
         showError(err.message || 'Registration failed.');
       } finally {

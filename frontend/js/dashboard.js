@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
 
   try {
-    const data = await SmartBankAPI.request('/dashboard');
+    const data = await SmartBankAPI.consumePrefetch('/dashboard');
 
     // KPIs
     document.getElementById('kpi-balance').textContent = SmartBankAPI.formatCurrency(data.totalBalance);

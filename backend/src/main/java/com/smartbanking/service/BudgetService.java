@@ -3,6 +3,7 @@ package com.smartbanking.service;
 import com.smartbanking.dto.BudgetDto;
 import com.smartbanking.dto.BudgetRequest;
 import com.smartbanking.entity.Budget;
+import com.smartbanking.entity.Expense;
 import com.smartbanking.entity.User;
 import com.smartbanking.exception.ConflictException;
 import com.smartbanking.exception.ResourceNotFoundException;
@@ -15,7 +16,9 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -40,10 +43,37 @@ public class BudgetService {
     @Transactional(readOnly = true)
     public List<BudgetDto> getBudgets(Integer month, Integer year) {
         User user = currentUserService.getCurrentUser();
-        List<Budget> budgets = (month != null && year != null)
-                ? budgetRepository.findByUserIdAndYearAndMonthOrderByCategoryAsc(user.getId(), year, month)
-                : budgetRepository.findByUserIdOrderByYearDescMonthDescCategoryAsc(user.getId());
+        if (month != null && year != null) {
+            LocalDate start = LocalDate.of(year, month, 1);
+            LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
+            List<Expense> monthExpenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
+                    user.getId(), start, end);
+            return getBudgetsForPeriodWithExpenses(user.getId(), month, year, monthExpenses);
+        }
+        List<Budget> budgets = budgetRepository.findByUserIdOrderByYearDescMonthDescCategoryAsc(user.getId());
         return budgets.stream().map(b -> toDto(b, user.getId())).collect(Collectors.toList());
+    }
+
+    @Transactional(readOnly = true)
+    public List<BudgetDto> getBudgetsForPeriodWithExpenses(Long userId, int month, int year, List<Expense> monthExpenses) {
+        List<Budget> budgets = budgetRepository.findByUserIdAndYearAndMonthOrderByCategoryAsc(userId, year, month);
+        if (budgets.isEmpty()) {
+            return java.util.Collections.emptyList();
+        }
+        Map<String, BigDecimal> spentByCat = new HashMap<String, BigDecimal>();
+        if (monthExpenses != null) {
+            for (Expense e : monthExpenses) {
+                if (e.getExpenseDate() != null
+                        && e.getExpenseDate().getMonthValue() == month
+                        && e.getExpenseDate().getYear() == year
+                        && e.getCategory() != null) {
+                    spentByCat.merge(e.getCategory().toLowerCase(), e.getAmount(), BigDecimal::add);
+                }
+            }
+        }
+        return budgets.stream()
+                .map(b -> buildBudgetDto(b, spentByCat.getOrDefault(b.getCategory().toLowerCase(), BigDecimal.ZERO)))
+                .collect(Collectors.toList());
     }
 
     @Transactional
@@ -110,6 +140,10 @@ public class BudgetService {
         if (spent == null) {
             spent = BigDecimal.ZERO;
         }
+        return buildBudgetDto(b, spent);
+    }
+
+    private BudgetDto buildBudgetDto(Budget b, BigDecimal spent) {
         BigDecimal remaining = b.getBudgetAmount().subtract(spent);
         double pct = b.getBudgetAmount().compareTo(BigDecimal.ZERO) > 0
                 ? spent.multiply(BigDecimal.valueOf(100))

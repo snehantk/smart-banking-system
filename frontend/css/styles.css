@@ -4,7 +4,7 @@
             White (#FFFFFF), Light Grey (#F1F5F9, #E2E8F0)
    ============================================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+/* Fonts loaded non-blockingly via HTML with crisp system fallbacks */
 
 :root {
   --navy-950: #050d1a;

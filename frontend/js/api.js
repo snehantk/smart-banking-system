@@ -80,6 +80,16 @@ const SmartBankAPI = (() => {
     return data;
   }
 
+  async function consumePrefetch(path) {
+    if (window.__sbPrefetch && window.__sbPrefetch.path === path && window.__sbPrefetch.promise) {
+      const p = window.__sbPrefetch.promise;
+      delete window.__sbPrefetch;
+      const res = await p;
+      if (res) return res;
+    }
+    return request(path);
+  }
+
   async function downloadFile(path, filename) {
     const token = getToken();
     const res = await fetch(`${API_BASE}${path}`, {
@@ -339,6 +349,7 @@ const SmartBankAPI = (() => {
     setSession,
     clearSession,
     request,
+    consumePrefetch,
     downloadFile,
     requireAuth,
     logout,

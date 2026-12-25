@@ -95,15 +95,12 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest req, boolean adminPortal) {
         String email = req.getEmail().trim().toLowerCase();
-        try {
-            authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(email, req.getPassword()));
-        } catch (BadCredentialsException ex) {
-            throw new UnauthorizedException("Invalid email or password.");
-        }
-
         User user = userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() -> new UnauthorizedException("Invalid email or password."));
+
+        if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
+            throw new UnauthorizedException("Invalid email or password.");
+        }
 
         if (adminPortal && user.getRole() != Role.ROLE_ADMIN) {
             throw new UnauthorizedException("Administrator privileges are required for the Admin portal.");

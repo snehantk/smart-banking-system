@@ -21,8 +21,8 @@ const SmartBank3D = (() => {
     if (!canvas || !isWebGLAvailable()) return;
 
     try {
-      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       const parent = canvas.parentElement;
       const width = parent.clientWidth || window.innerWidth;
       const height = parent.clientHeight || 560;
@@ -61,6 +61,7 @@ const SmartBank3D = (() => {
 
       const animate = () => {
         requestAnimationFrame(animate);
+        if (document.hidden) return;
         points.rotation.y += 0.0009;
         points.rotation.x += 0.0004;
         renderer.render(scene, camera);
@@ -95,7 +96,7 @@ const SmartBank3D = (() => {
 
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       container.innerHTML = '';
       container.appendChild(renderer.domElement);
 
@@ -202,6 +203,7 @@ const SmartBank3D = (() => {
       let introBoost = 1.0;
       const animate = () => {
         requestAnimationFrame(animate);
+        if (document.hidden) return;
         clockTime += 0.018;
         introBoost = Math.max(0, introBoost - 0.018);
         const s = 1 - introBoost * 0.55;
@@ -330,7 +332,7 @@ const SmartBank3D = (() => {
 
       const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       container.innerHTML = '<div class="card-3d-hint"><i class="bi bi-mouse"></i> Move cursor to tilt card</div>';
       container.prepend(renderer.domElement);
 
@@ -386,6 +388,7 @@ const SmartBank3D = (() => {
       const animate = () => {
         if (disposed) return;
         animId = requestAnimationFrame(animate);
+        if (document.hidden) return;
         t += 0.02;
         cardMesh.rotation.x += (targetRx - cardMesh.rotation.x) * 0.08;
         cardMesh.rotation.y += (targetRy + Math.sin(t) * 0.06 - cardMesh.rotation.y) * 0.08;
@@ -422,7 +425,7 @@ const SmartBank3D = (() => {
 
     try {
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.setSize(window.innerWidth, window.innerHeight);
 
       const scene = new THREE.Scene();
@@ -505,6 +508,7 @@ const SmartBank3D = (() => {
 
       const animate = () => {
         requestAnimationFrame(animate);
+        if (document.hidden) return;
         t += 0.014;
 
         const speedMult = launching ? (1 + launchProgress * 12) : 1;

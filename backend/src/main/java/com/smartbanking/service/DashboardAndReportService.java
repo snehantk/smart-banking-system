@@ -3,6 +3,7 @@ package com.smartbanking.service;
 import com.smartbanking.dto.*;
 import com.smartbanking.entity.*;
 import com.smartbanking.repository.*;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -57,29 +58,53 @@ public class DashboardAndReportService {
     public DashboardSummaryDto getUserDashboard() {
         User user = currentUserService.getCurrentUser();
         LocalDate now = LocalDate.now();
-        LocalDate monthStart = now.withDayOfMonth(1);
-        LocalDate monthEnd = now.withDayOfMonth(now.lengthOfMonth());
+        YearMonth currentYm = YearMonth.from(now);
+        LocalDate trendStart = currentYm.minusMonths(5).atDay(1);
+        LocalDate monthEnd = currentYm.atEndOfMonth();
 
-        BigDecimal totalBalance = safeDecimal(accountRepository.sumActiveBalanceByUserId(user.getId()));
-        BigDecimal monthlyIncome = safeDecimal(incomeRepository.sumByUserIdAndDateBetween(user.getId(), monthStart, monthEnd));
-        BigDecimal monthlyExpenses = safeDecimal(expenseRepository.sumByUserIdAndDateBetween(user.getId(), monthStart, monthEnd));
-        BigDecimal monthlySavings = monthlyIncome.subtract(monthlyExpenses);
-        BigDecimal totalGoalsSaved = safeDecimal(savingsGoalRepository.sumSavedByUserId(user.getId()));
+        List<AccountDto> accounts = accountRepository.findByUserIdOrderByCreatedAtAsc(user.getId())
+                .stream().map(accountService::toDto).collect(Collectors.toList());
+        List<TransactionDto> recentTx = transactionRepository.findRecentForUser(user.getId(), PageRequest.of(0, 6))
+                .stream().map(transactionService::toDto).collect(Collectors.toList());
+        List<SavingsGoalDto> goals = savingsGoalRepository.findByUserIdOrderByTargetDateAscIdDesc(user.getId())
+                .stream().map(savingsGoalService::toDto).collect(Collectors.toList());
 
-        List<AccountDto> accounts = accountService.getMyAccounts();
-        List<TransactionDto> recentTx = transactionRepository.findAllForUser(user.getId())
-                .stream().limit(6).map(transactionService::toDto).collect(Collectors.toList());
-        List<BudgetDto> budgets = budgetService.getBudgets(now.getMonthValue(), now.getYear());
-        List<SavingsGoalDto> goals = savingsGoalService.getMyGoals();
+        List<Income> sixMonthIncomes = incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(
+                user.getId(), trendStart, monthEnd);
+        List<Expense> sixMonthExpenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
+                user.getId(), trendStart, monthEnd);
 
-        List<Expense> monthExpenseRows = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
-                user.getId(), monthStart, monthEnd);
-        Map<String, BigDecimal> expenseByCat = new LinkedHashMap<String, BigDecimal>();
-        for (Expense e : monthExpenseRows) {
-            expenseByCat.merge(e.getCategory(), e.getAmount(), BigDecimal::add);
+        BigDecimal totalBalance = accounts.stream()
+                .filter(a -> !"CLOSED".equals(a.getStatus()))
+                .map(AccountDto::getBalance)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal totalGoalsSaved = goals.stream()
+                .map(SavingsGoalDto::getSavedAmount)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        BigDecimal monthlyIncome = BigDecimal.ZERO;
+        for (Income i : sixMonthIncomes) {
+            if (i.getIncomeDate() != null && YearMonth.from(i.getIncomeDate()).equals(currentYm)) {
+                monthlyIncome = monthlyIncome.add(i.getAmount());
+            }
         }
 
-        List<Map<String, Object>> trend = buildMonthlyTrend(user.getId(), 6);
+        BigDecimal monthlyExpenses = BigDecimal.ZERO;
+        Map<String, BigDecimal> expenseByCat = new LinkedHashMap<String, BigDecimal>();
+        List<Expense> currentMonthExpenses = new ArrayList<Expense>();
+        for (Expense e : sixMonthExpenses) {
+            if (e.getExpenseDate() != null && YearMonth.from(e.getExpenseDate()).equals(currentYm)) {
+                monthlyExpenses = monthlyExpenses.add(e.getAmount());
+                expenseByCat.merge(e.getCategory(), e.getAmount(), BigDecimal::add);
+                currentMonthExpenses.add(e);
+            }
+        }
+
+        BigDecimal monthlySavings = monthlyIncome.subtract(monthlyExpenses);
+        List<BudgetDto> budgets = budgetService.getBudgetsForPeriodWithExpenses(
+                user.getId(), now.getMonthValue(), now.getYear(), currentMonthExpenses);
+        List<Map<String, Object>> trend = aggregateMonthlyTrend(sixMonthIncomes, sixMonthExpenses, currentYm, 6);
 
         DashboardSummaryDto dto = new DashboardSummaryDto();
         dto.setTotalBalance(totalBalance);
@@ -209,14 +234,33 @@ public class DashboardAndReportService {
     }
 
     private List<Map<String, Object>> buildMonthlyTrend(Long userId, int monthsBack) {
-        List<Map<String, Object>> list = new ArrayList<Map<String, Object>>();
         YearMonth current = YearMonth.now();
+        LocalDate start = current.minusMonths(monthsBack - 1L).atDay(1);
+        LocalDate end = current.atEndOfMonth();
+        List<Income> incomes = incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, start, end);
+        List<Expense> expenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, start, end);
+        return aggregateMonthlyTrend(incomes, expenses, current, monthsBack);
+    }
+
+    private List<Map<String, Object>> aggregateMonthlyTrend(List<Income> incomes, List<Expense> expenses, YearMonth current, int monthsBack) {
+        Map<YearMonth, BigDecimal> incMap = new HashMap<YearMonth, BigDecimal>();
+        for (Income i : incomes) {
+            if (i.getIncomeDate() != null) {
+                incMap.merge(YearMonth.from(i.getIncomeDate()), i.getAmount(), BigDecimal::add);
+            }
+        }
+        Map<YearMonth, BigDecimal> expMap = new HashMap<YearMonth, BigDecimal>();
+        for (Expense e : expenses) {
+            if (e.getExpenseDate() != null) {
+                expMap.merge(YearMonth.from(e.getExpenseDate()), e.getAmount(), BigDecimal::add);
+            }
+        }
+
+        List<Map<String, Object>> list = new ArrayList<Map<String, Object>>(monthsBack);
         for (int i = monthsBack - 1; i >= 0; i--) {
             YearMonth ym = current.minusMonths(i);
-            LocalDate s = ym.atDay(1);
-            LocalDate e = ym.atEndOfMonth();
-            BigDecimal inc = safeDecimal(incomeRepository.sumByUserIdAndDateBetween(userId, s, e));
-            BigDecimal exp = safeDecimal(expenseRepository.sumByUserIdAndDateBetween(userId, s, e));
+            BigDecimal inc = incMap.getOrDefault(ym, BigDecimal.ZERO);
+            BigDecimal exp = expMap.getOrDefault(ym, BigDecimal.ZERO);
             Map<String, Object> item = new LinkedHashMap<String, Object>();
             item.put("label", ym.getMonth().getDisplayName(TextStyle.SHORT, Locale.ENGLISH) + " " + ym.getYear());
             item.put("income", inc);

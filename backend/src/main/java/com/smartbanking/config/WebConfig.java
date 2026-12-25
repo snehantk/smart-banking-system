@@ -1,6 +1,7 @@
 package com.smartbanking.config;
 
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.CacheControl;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.ViewControllerRegistry;
@@ -9,6 +10,7 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.concurrent.TimeUnit;
 
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
@@ -31,8 +33,13 @@ public class WebConfig implements WebMvcConfigurer {
         Path chosen = Files.isDirectory(relativeFrontend) ? relativeFrontend : rootFrontend;
         if (Files.isDirectory(chosen)) {
             String location = chosen.toUri().toString();
+            CacheControl assetCache = CacheControl.maxAge(10, TimeUnit.MINUTES).cachePublic();
+            registry.addResourceHandler("/css/**").addResourceLocations(location + "css/").setCacheControl(assetCache);
+            registry.addResourceHandler("/js/**").addResourceLocations(location + "js/").setCacheControl(assetCache);
+            registry.addResourceHandler("/assets/**").addResourceLocations(location + "assets/").setCacheControl(assetCache);
             registry.addResourceHandler("/**")
-                    .addResourceLocations(location);
+                    .addResourceLocations(location)
+                    .setCacheControl(CacheControl.noCache());
         }
     }
 
