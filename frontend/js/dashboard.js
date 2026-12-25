@@ -28,8 +28,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  try {
-    const data = await SmartBankAPI.consumePrefetch('/dashboard');
+  const renderDashboard = (data) => {
+    if (!data) return;
 
     // KPIs
     document.getElementById('kpi-balance').textContent = SmartBankAPI.formatCurrency(data.totalBalance);
@@ -132,6 +132,10 @@ document.addEventListener('DOMContentLoaded', async () => {
           </div>
         </div>`).join('');
     }
+  };
+
+  try {
+    await SmartBankAPI.fetchFast('/dashboard', renderDashboard);
   } catch (err) {
     SmartBankAPI.showToast(err.message || 'Failed to load dashboard data.', 'error');
   }

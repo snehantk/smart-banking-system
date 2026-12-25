@@ -56,8 +56,10 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const loadAccounts = async () => {
     try {
-      accounts = await SmartBankAPI.request('/accounts');
-      renderAccounts();
+      await SmartBankAPI.fetchFast('/accounts', (data) => {
+        accounts = data || [];
+        renderAccounts();
+      });
     } catch (err) {
       SmartBankAPI.showToast(err.message, 'error');
     }
@@ -66,31 +68,32 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loadComplaints = async () => {
     const wrap = document.getElementById('my-complaints-wrap');
     try {
-      const list = await SmartBankAPI.request('/complaints');
-      if (!list.length) {
-        wrap.innerHTML = `<div class="empty-state"><p>You have not raised any support complaints.</p></div>`;
-        return;
-      }
-      wrap.innerHTML = `
-        <table class="data-table">
-          <thead>
-            <tr><th>ID</th><th>Subject</th><th>Description</th><th>Status</th><th>Submitted</th></tr>
-          </thead>
-          <tbody>
-            ${list.map(c => {
-              const cls = c.status === 'RESOLVED' || c.status === 'CLOSED' ? 'badge-success'
-                : c.status === 'IN_PROGRESS' ? 'badge-info' : 'badge-warning';
-              return `
-                <tr>
-                  <td class="mono">#${c.id}</td>
-                  <td style="font-weight:600;">${SmartBankAPI.escapeHtml(c.subject)}</td>
-                  <td style="max-width:340px;">${SmartBankAPI.escapeHtml(c.description)}</td>
-                  <td><span class="badge ${cls}">${SmartBankAPI.escapeHtml(c.status)}</span></td>
-                  <td>${SmartBankAPI.formatDateTime(c.createdAt)}</td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-        </table>`;
+      await SmartBankAPI.fetchFast('/complaints', (list) => {
+        if (!list.length) {
+          wrap.innerHTML = `<div class="empty-state"><p>You have not raised any support complaints.</p></div>`;
+          return;
+        }
+        wrap.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr><th>ID</th><th>Subject</th><th>Description</th><th>Status</th><th>Submitted</th></tr>
+            </thead>
+            <tbody>
+              ${list.map(c => {
+                const cls = c.status === 'RESOLVED' || c.status === 'CLOSED' ? 'badge-success'
+                  : c.status === 'IN_PROGRESS' ? 'badge-info' : 'badge-warning';
+                return `
+                  <tr>
+                    <td class="mono">#${c.id}</td>
+                    <td style="font-weight:600;">${SmartBankAPI.escapeHtml(c.subject)}</td>
+                    <td style="max-width:340px;">${SmartBankAPI.escapeHtml(c.description)}</td>
+                    <td><span class="badge ${cls}">${SmartBankAPI.escapeHtml(c.status)}</span></td>
+                    <td>${SmartBankAPI.formatDateTime(c.createdAt)}</td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+      });
     } catch (err) {
       wrap.innerHTML = `<div class="empty-state"><p>Unable to load support tickets.</p></div>`;
     }

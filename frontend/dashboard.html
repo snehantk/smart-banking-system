@@ -7,7 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="assets/logo.svg" />
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
   <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" media="print" onload="this.media='all'" />
+  <noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" /></noscript>
   <link rel="stylesheet" href="css/styles.css" />
   <link rel="stylesheet" href="css/dashboard.css" />
   <script>
@@ -16,8 +17,9 @@
       if (!t) return;
       var o = window.location.origin;
       var p = [':5500',':5501',':3000',':5173',':4200'];
-      var s = !o || o === 'null' || window.location.protocol === 'file:' || p.some(function(x){return o.indexOf(x)!==-1;}) || o.indexOf('github.io')!==-1;
-      var base = window.SMARTBANK_API_BASE || (s ? 'http://localhost:8080/api' : o + '/api');
+      var isDev = !o || o === 'null' || window.location.protocol === 'file:' || p.some(function(x){return o.indexOf(x)!==-1;});
+      var isGh = o.indexOf('github.io') !== -1;
+      var base = window.SMARTBANK_API_BASE || (isDev ? 'http://localhost:8080/api' : (isGh ? 'https://smart-banking-system-ezos.onrender.com/api' : o + '/api'));
       window.__sbPrefetch = {
         path: '/dashboard',
         promise: fetch(base + '/dashboard', { headers: { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' } })
@@ -185,7 +187,6 @@
     </div>
   </div>
 
-  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <script defer src="js/api.js"></script>
   <script defer src="js/three-scenes.js"></script>

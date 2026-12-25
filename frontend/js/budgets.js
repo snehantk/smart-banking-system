@@ -31,7 +31,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const alertsWrap = document.getElementById('budget-alerts-container');
 
     try {
-      currentBudgets = await SmartBankAPI.request(`/budgets?month=${month}&year=${year}`);
+      await SmartBankAPI.fetchFast(`/budgets?month=${month}&year=${year}`, (data) => {
+        currentBudgets = data || [];
 
       let totalBudget = 0;
       let totalSpent = 0;
@@ -121,6 +122,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             SmartBankAPI.showToast(err.message, 'error');
           }
         });
+      });
       });
     } catch (err) {
       SmartBankAPI.showToast(err.message, 'error');

@@ -106,7 +106,12 @@ public class AuthService {
             throw new UnauthorizedException("Administrator privileges are required for the Admin portal.");
         }
 
-        activityLogService.log(user, adminPortal ? "Admin logged into Admin Dashboard" : "Logged into customer portal");
+        if (user.getPassword() != null && user.getPassword().startsWith("$2a$10$")) {
+            user.setPassword(passwordEncoder.encode(req.getPassword()));
+            userRepository.save(user);
+        }
+
+        activityLogService.logAsync(user.getId(), adminPortal ? "Admin logged into Admin Dashboard" : "Logged into customer portal");
         String token = jwtUtil.generateToken(user.getEmail(), user.getRole().name(), user.getId());
         return new AuthResponse(token, toUserDto(user));
     }

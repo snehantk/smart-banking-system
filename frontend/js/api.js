@@ -3,21 +3,36 @@
  */
 
 const SmartBankAPI = (() => {
-  // Automatically connect to configured backend, same origin when served by Spring Boot,
-  // or fallback to http://localhost:8080/api when opened via Live Server / file:// / static hosting
+  // Automatically use same-origin / localhost backend locally, and Render backend on GitHub Pages
   const origin = window.location.origin;
   const metaApi = document.querySelector('meta[name="smartbank-api-base"]');
   const configuredApi = window.SMARTBANK_API_BASE || (metaApi && metaApi.content ? metaApi.content.trim() : '');
   const staticDevPorts = [':5500', ':5501', ':3000', ':5173', ':4200'];
-  const isStaticHost = !origin || origin === 'null' || window.location.protocol === 'file:'
-    || staticDevPorts.some(p => origin.includes(p)) || origin.includes('github.io');
-  const API_BASE = 'https://smart-banking-system-ezos.onrender.com/api';;
+  const isLocalFile = !origin || origin === 'null' || window.location.protocol === 'file:';
+  const isStaticDevPort = staticDevPorts.some(p => origin.includes(p));
+  const isGitHubPages = origin.includes('github.io');
+  const API_BASE = configuredApi || (
+    (isLocalFile || isStaticDevPort) ? 'http://localhost:8080/api'
+    : isGitHubPages ? 'https://smart-banking-system-ezos.onrender.com/api'
+    : `${origin}/api`
+  );
 
   const TOKEN_KEY = 'sb_auth_token';
   const USER_KEY = 'sb_auth_user';
+  const CACHE_PREFIX = 'sb_api_cache_';
+  const CACHE_TTL_MS = 180000;
+  const loadedScripts = {};
+  const prefetchedUrls = new Set();
+  const inFlightRequests = {};
+  const lastWarmedAt = {};
 
   function getToken() {
     return sessionStorage.getItem(TOKEN_KEY);
+  }
+
+  function getTokenUid() {
+    const t = getToken();
+    return t ? t.slice(-12) : '';
   }
 
   function getUser() {
@@ -29,17 +44,114 @@ const SmartBankAPI = (() => {
     }
   }
 
+  function clearApiCache() {
+    try {
+      for (let i = sessionStorage.length - 1; i >= 0; i--) {
+        const k = sessionStorage.key(i);
+        if (k && k.startsWith(CACHE_PREFIX)) {
+          sessionStorage.removeItem(k);
+        }
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function getCachedEntry(path) {
+    try {
+      const uid = getTokenUid();
+      if (!uid) return null;
+      const rawItem = sessionStorage.getItem(CACHE_PREFIX + path);
+      if (!rawItem) return null;
+      const parsed = JSON.parse(rawItem);
+      if (!parsed || parsed.uid !== uid || (Date.now() - parsed.ts) > CACHE_TTL_MS) {
+        sessionStorage.removeItem(CACHE_PREFIX + path);
+        return null;
+      }
+      return parsed;
+    } catch {
+      return null;
+    }
+  }
+
+  function setCachedEntry(path, data) {
+    try {
+      const uid = getTokenUid();
+      if (!uid) return;
+      const serialized = JSON.stringify(data);
+      sessionStorage.setItem(CACHE_PREFIX + path, JSON.stringify({
+        uid,
+        ts: Date.now(),
+        raw: serialized,
+        data
+      }));
+    } catch {
+      // Ignore quota / storage errors
+    }
+  }
+
   function setSession(token, user) {
+    clearApiCache();
     sessionStorage.setItem(TOKEN_KEY, token);
     sessionStorage.setItem(USER_KEY, JSON.stringify(user));
   }
 
   function clearSession() {
+    clearApiCache();
     sessionStorage.removeItem(TOKEN_KEY);
     sessionStorage.removeItem(USER_KEY);
   }
 
+  function warmUpBackend() {
+    if (!API_BASE.startsWith('http') || API_BASE.startsWith(origin)) return;
+    try {
+      const targetOrigin = new URL(API_BASE).origin;
+      if (!document.querySelector(`link[rel="preconnect"][href="${targetOrigin}"]`)) {
+        const link = document.createElement('link');
+        link.rel = 'preconnect';
+        link.href = targetOrigin;
+        link.crossOrigin = 'anonymous';
+        document.head.appendChild(link);
+      }
+      const lastPing = Number(sessionStorage.getItem('sb_warmup_ts') || 0);
+      if (Date.now() - lastPing > 45000) {
+        sessionStorage.setItem('sb_warmup_ts', String(Date.now()));
+        fetch(`${API_BASE}/health`, { method: 'GET', cache: 'no-store' }).catch(() => {});
+      }
+    } catch {
+      // Ignore warm-up errors
+    }
+  }
+
+  warmUpBackend();
+
+  function loadScript(src) {
+    if (loadedScripts[src]) return loadedScripts[src];
+    const existing = document.querySelector(`script[src="${src}"]`);
+    if (existing) {
+      loadedScripts[src] = Promise.resolve();
+      return loadedScripts[src];
+    }
+    loadedScripts[src] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = src;
+      s.async = true;
+      s.onload = () => resolve();
+      s.onerror = () => {
+        delete loadedScripts[src];
+        reject(new Error(`Failed to load script: ${src}`));
+      };
+      document.head.appendChild(s);
+    });
+    return loadedScripts[src];
+  }
+
   async function request(path, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    if (method !== 'GET') {
+      clearApiCache();
+    }
+
     const token = getToken();
     const headers = Object.assign({ 'Content-Type': 'application/json' }, options.headers || {});
     if (token) {
@@ -49,12 +161,12 @@ const SmartBankAPI = (() => {
     let res;
     try {
       res = await fetch(`${API_BASE}${path}`, {
-        method: options.method || 'GET',
+        method,
         headers,
         body: options.body ? JSON.stringify(options.body) : undefined
       });
     } catch {
-      throw new Error(`Unable to reach SmartBank server (${API_BASE}). Please verify the backend server and MySQL are running.`);
+      throw new Error(`Unable to reach SmartBank server (${API_BASE}). Please verify the backend server is running.`);
     }
 
     if (res.status === 401 && !path.startsWith('/auth/')) {
@@ -85,9 +197,100 @@ const SmartBankAPI = (() => {
       const p = window.__sbPrefetch.promise;
       delete window.__sbPrefetch;
       const res = await p;
-      if (res) return res;
+      if (res) {
+        setCachedEntry(path, res);
+        return res;
+      }
     }
-    return request(path);
+    if (inFlightRequests[path]) {
+      return inFlightRequests[path];
+    }
+    const p = request(path).then(data => {
+      setCachedEntry(path, data);
+      delete inFlightRequests[path];
+      return data;
+    }).catch(err => {
+      delete inFlightRequests[path];
+      throw err;
+    });
+    inFlightRequests[path] = p;
+    return p;
+  }
+
+  async function fetchFast(path, onData) {
+    const cached = getCachedEntry(path);
+    let lastRaw = null;
+    if (cached) {
+      lastRaw = cached.raw;
+      try {
+        onData(cached.data, true);
+      } catch {
+        // Continue to fresh fetch even if cached render throws
+      }
+    }
+
+    try {
+      const fresh = await consumePrefetch(path);
+      const freshRaw = JSON.stringify(fresh);
+      if (freshRaw !== lastRaw) {
+        onData(fresh, false);
+      }
+      return fresh;
+    } catch (err) {
+      if (!cached) {
+        throw err;
+      }
+      return cached.data;
+    }
+  }
+
+  function warmEndpoint(path) {
+    const now = Date.now();
+    if (lastWarmedAt[path] && (now - lastWarmedAt[path]) < 10000) return;
+    lastWarmedAt[path] = now;
+    if (getToken() && !inFlightRequests[path]) {
+      consumePrefetch(path).catch(() => {});
+    }
+  }
+
+  function prefetchRoute(href) {
+    if (!href) return;
+    const cleanHref = href.split('#')[0].split('?')[0];
+    if (!cleanHref.endsWith('.html')) return;
+    if (!prefetchedUrls.has(cleanHref)) {
+      prefetchedUrls.add(cleanHref);
+      const link = document.createElement('link');
+      link.rel = 'prefetch';
+      link.href = cleanHref;
+      link.as = 'document';
+      document.head.appendChild(link);
+    }
+    const today = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    const monthStartStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-01`;
+
+    if (cleanHref === 'dashboard.html') {
+      warmEndpoint('/dashboard');
+    } else if (cleanHref === 'accounts.html') {
+      warmEndpoint('/accounts');
+      warmEndpoint('/complaints');
+    } else if (cleanHref === 'transactions.html') {
+      warmEndpoint('/accounts');
+      warmEndpoint('/transactions?');
+    } else if (cleanHref === 'expenses.html') {
+      warmEndpoint('/finance/expenses');
+      warmEndpoint('/finance/income');
+    } else if (cleanHref === 'budgets.html') {
+      warmEndpoint(`/budgets?month=${today.getMonth() + 1}&year=${today.getFullYear()}`);
+    } else if (cleanHref === 'savings.html') {
+      warmEndpoint('/savings');
+      warmEndpoint('/accounts');
+    } else if (cleanHref === 'reports.html') {
+      warmEndpoint(`/reports?startDate=${monthStartStr}&endDate=${todayStr}`);
+    } else if (cleanHref === 'admin.html') {
+      warmEndpoint('/admin/stats');
+    }
   }
 
   async function downloadFile(path, filename) {
@@ -339,6 +542,20 @@ const SmartBankAPI = (() => {
     if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
     if (backdropEl) backdropEl.addEventListener('click', closeDrawer);
 
+    // Prefetch target documents & API payloads on pointer/touch intent
+    const bindPrefetch = (root) => {
+      if (!root) return;
+      const onIntent = (e) => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (a) prefetchRoute(a.getAttribute('href'));
+      };
+      root.addEventListener('pointerover', onIntent, { passive: true });
+      root.addEventListener('touchstart', onIntent, { passive: true });
+      root.addEventListener('focusin', onIntent, { passive: true });
+    };
+    bindPrefetch(sidebarEl);
+    bindPrefetch(document.querySelector('.main-workspace'));
+
     return user;
   }
 
@@ -348,8 +565,11 @@ const SmartBankAPI = (() => {
     getUser,
     setSession,
     clearSession,
+    loadScript,
     request,
     consumePrefetch,
+    fetchFast,
+    prefetchRoute,
     downloadFile,
     requireAuth,
     logout,

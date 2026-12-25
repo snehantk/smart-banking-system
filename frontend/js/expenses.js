@@ -108,15 +108,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         try {
           await SmartBankAPI.request(path, { method: 'DELETE' });
           SmartBankAPI.showToast('Record deleted.', 'success');
-          document.getElementById('fin-search').addEventListener('input', renderTable);
-  document.getElementById('fin-month-filter').addEventListener('change', renderTable);
-  document.getElementById('fin-filter-reset').addEventListener('click', () => {
-    document.getElementById('fin-search').value = '';
-    document.getElementById('fin-month-filter').value = '';
-    renderTable();
-  });
-
-  await loadAll();
+          await loadAll();
         } catch (err) {
           SmartBankAPI.showToast(err.message, 'error');
         }
@@ -126,20 +118,23 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const loadAll = async () => {
     try {
-      const [incomes, expenses, summary] = await Promise.all([
-        SmartBankAPI.request('/finance/income'),
-        SmartBankAPI.request('/finance/expenses'),
-        SmartBankAPI.request('/finance/summary')
+      await Promise.all([
+        SmartBankAPI.fetchFast('/finance/income', (incomes) => {
+          incomeList = incomes || [];
+          renderTable();
+        }),
+        SmartBankAPI.fetchFast('/finance/expenses', (expenses) => {
+          expenseList = expenses || [];
+          renderTable();
+        }),
+        SmartBankAPI.fetchFast('/finance/summary', (summary) => {
+          if (!summary) return;
+          document.getElementById('fin-month-income').textContent = SmartBankAPI.formatCurrency(summary.totalIncome);
+          document.getElementById('fin-month-expense').textContent = SmartBankAPI.formatCurrency(summary.totalExpense);
+          document.getElementById('fin-month-net').textContent = SmartBankAPI.formatCurrency(summary.netSavings);
+          SmartBankCharts.renderCategoryChart('fin-expense-pattern-chart', summary.expenseByCategory || {}, 'pie');
+        })
       ]);
-      incomeList = incomes;
-      expenseList = expenses;
-
-      document.getElementById('fin-month-income').textContent = SmartBankAPI.formatCurrency(summary.totalIncome);
-      document.getElementById('fin-month-expense').textContent = SmartBankAPI.formatCurrency(summary.totalExpense);
-      document.getElementById('fin-month-net').textContent = SmartBankAPI.formatCurrency(summary.netSavings);
-
-      SmartBankCharts.renderCategoryChart('fin-expense-pattern-chart', summary.expenseByCategory || {}, 'pie');
-      renderTable();
     } catch (err) {
       SmartBankAPI.showToast(err.message, 'error');
     }
@@ -176,15 +171,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       resetForm();
       activeTab = type === 'INCOME' ? 'income' : 'expenses';
       document.querySelectorAll('[data-fin-tab]').forEach(b => b.classList.toggle('active', b.dataset.finTab === activeTab));
-      document.getElementById('fin-search').addEventListener('input', renderTable);
-  document.getElementById('fin-month-filter').addEventListener('change', renderTable);
-  document.getElementById('fin-filter-reset').addEventListener('click', () => {
-    document.getElementById('fin-search').value = '';
-    document.getElementById('fin-month-filter').value = '';
-    renderTable();
-  });
-
-  await loadAll();
+      await loadAll();
     } catch (err) {
       SmartBankAPI.showToast(err.message, 'error');
     }

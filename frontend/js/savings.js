@@ -24,12 +24,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const loadAccountsIntoContrib = async () => {
     try {
-      const accounts = await SmartBankAPI.request('/accounts');
-      const sel = document.getElementById('contrib-source-acc');
-      sel.innerHTML = `<option value="">Record contribution without debiting bank account</option>` +
-        accounts.filter(a => a.status === 'ACTIVE').map(a =>
-          `<option value="${a.id}">Debit from ${a.accountType} (${a.accountNumber}) — ${SmartBankAPI.formatCurrency(a.balance)}</option>`
-        ).join('');
+      await SmartBankAPI.fetchFast('/accounts', (accounts) => {
+        const sel = document.getElementById('contrib-source-acc');
+        sel.innerHTML = `<option value="">Record contribution without debiting bank account</option>` +
+          (accounts || []).filter(a => a.status === 'ACTIVE').map(a =>
+            `<option value="${a.id}">Debit from ${a.accountType} (${a.accountNumber}) — ${SmartBankAPI.formatCurrency(a.balance)}</option>`
+          ).join('');
+      });
     } catch {
       // Ignore
     }
@@ -38,7 +39,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   const loadGoals = async () => {
     const grid = document.getElementById('goals-grid');
     try {
-      goals = await SmartBankAPI.request('/savings');
+      await SmartBankAPI.fetchFast('/savings', (data) => {
+        goals = data || [];
 
       let totalSaved = 0;
       let totalTarget = 0;
@@ -129,6 +131,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             SmartBankAPI.showToast(err.message, 'error');
           }
         });
+      });
       });
     } catch (err) {
       SmartBankAPI.showToast(err.message, 'error');

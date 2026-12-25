@@ -23,12 +23,13 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   // Load Accounts for Dropdowns
   const loadAccountsDropdowns = async () => {
-    const accounts = await SmartBankAPI.request('/accounts');
-    const options = accounts.map(a =>
-      `<option value="${a.id}">${a.accountType} (${a.accountNumber}) — ${SmartBankAPI.formatCurrency(a.balance)} [${a.status}]</option>`
-    ).join('');
-    document.querySelectorAll('.account-dropdown').forEach(sel => {
-      sel.innerHTML = options || '<option value="">No accounts available</option>';
+    await SmartBankAPI.fetchFast('/accounts', (accounts) => {
+      const options = (accounts || []).map(a =>
+        `<option value="${a.id}">${a.accountType} (${a.accountNumber}) — ${SmartBankAPI.formatCurrency(a.balance)} [${a.status}]</option>`
+      ).join('');
+      document.querySelectorAll('.account-dropdown').forEach(sel => {
+        sel.innerHTML = options || '<option value="">No accounts available</option>';
+      });
     });
   };
 
@@ -46,9 +47,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (startDate) params.set('startDate', startDate);
     if (endDate) params.set('endDate', endDate);
 
-    try {
-      const list = await SmartBankAPI.request(`/transactions?${params.toString()}`);
-      if (!list.length) {
+    const renderTxList = (list) => {
+      if (!list || !list.length) {
         wrap.innerHTML = `<div class="empty-state"><i class="bi bi-inbox" style="font-size:2rem;"></i><p>No transactions match your filters.</p></div>`;
         return;
       }
@@ -89,6 +89,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       document.querySelectorAll('.view-tx-btn').forEach(btn => {
         btn.addEventListener('click', () => openTxDetail(btn.dataset.id));
       });
+    };
+
+    try {
+      await SmartBankAPI.fetchFast(`/transactions?${params.toString()}`, renderTxList);
     } catch (err) {
       wrap.innerHTML = `<div class="empty-state"><p>${SmartBankAPI.escapeHtml(err.message)}</p></div>`;
     }

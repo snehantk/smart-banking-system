@@ -4,7 +4,39 @@
  */
 
 const SmartBank3D = (() => {
+  const THREE_CDN = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
   const activeCardScenes = {};
+  const latestCardArgs = {};
+  const lastCardSignature = {};
+  let threeLoadPromise = null;
+
+  function ensureThree(onReady) {
+    if (typeof THREE !== 'undefined') {
+      if (onReady) onReady();
+      return Promise.resolve();
+    }
+    if (!window.WebGLRenderingContext) return Promise.resolve();
+    if (!threeLoadPromise) {
+      if (typeof SmartBankAPI !== 'undefined' && SmartBankAPI.loadScript) {
+        threeLoadPromise = SmartBankAPI.loadScript(THREE_CDN).catch(() => {});
+      } else {
+        threeLoadPromise = new Promise((resolve) => {
+          const s = document.createElement('script');
+          s.src = THREE_CDN;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => resolve();
+          document.head.appendChild(s);
+        });
+      }
+    }
+    if (onReady) {
+      threeLoadPromise.then(() => {
+        if (typeof THREE !== 'undefined') onReady();
+      });
+    }
+    return threeLoadPromise;
+  }
 
   function isWebGLAvailable() {
     try {
@@ -18,7 +50,12 @@ const SmartBank3D = (() => {
 
   function initAmbientMesh(canvasId) {
     const canvas = document.getElementById(canvasId);
-    if (!canvas || !isWebGLAvailable()) return;
+    if (!canvas) return;
+    if (typeof THREE === 'undefined') {
+      ensureThree(() => initAmbientMesh(canvasId));
+      return;
+    }
+    if (!isWebGLAvailable()) return;
 
     try {
       const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false });
@@ -83,6 +120,11 @@ const SmartBank3D = (() => {
           <h3 style="margin-top:14px;">SmartBank Digital Vault</h3>
           <p style="font-size:0.88rem;color:#94a3b8;margin-top:6px;">Secure Banking & Financial Intelligence</p>
         </div>`;
+      if (typeof THREE === 'undefined') {
+        ensureThree(() => {
+          if (isWebGLAvailable()) initLandingHero3D(containerId);
+        });
+      }
       return;
     }
 
@@ -301,6 +343,12 @@ const SmartBank3D = (() => {
     const container = document.getElementById(containerId);
     if (!container) return;
 
+    latestCardArgs[containerId] = cardInfo;
+    const sig = JSON.stringify(cardInfo || {});
+    if (lastCardSignature[containerId] === sig && typeof THREE !== 'undefined' && activeCardScenes[containerId]) {
+      return;
+    }
+
     if (!isWebGLAvailable()) {
       container.innerHTML = `
         <div style="height:100%;padding:24px;display:flex;flex-direction:column;justify-content:space-between;color:#fff;">
@@ -314,8 +362,17 @@ const SmartBank3D = (() => {
             <strong>${cardInfo.balanceText || '₹0.00'}</strong>
           </div>
         </div>`;
+      if (typeof THREE === 'undefined') {
+        ensureThree(() => {
+          if (isWebGLAvailable() && latestCardArgs[containerId]) {
+            initInteractiveCard3D(containerId, latestCardArgs[containerId]);
+          }
+        });
+      }
       return;
     }
+
+    lastCardSignature[containerId] = sig;
 
     try {
       if (activeCardScenes[containerId]) {

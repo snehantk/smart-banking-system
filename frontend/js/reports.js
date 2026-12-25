@@ -14,82 +14,84 @@ document.addEventListener('DOMContentLoaded', async () => {
     const end = document.getElementById('rep-end').value;
 
     try {
-      const r = await SmartBankAPI.request(`/reports?startDate=${start}&endDate=${end}`);
-      latestReport = r;
+      await SmartBankAPI.fetchFast(`/reports?startDate=${start}&endDate=${end}`, (r) => {
+        if (!r) return;
+        latestReport = r;
 
-      document.getElementById('rep-income').textContent = SmartBankAPI.formatCurrency(r.totalIncome);
-      document.getElementById('rep-expense').textContent = SmartBankAPI.formatCurrency(r.totalExpense);
-      document.getElementById('rep-savings').textContent = SmartBankAPI.formatCurrency(r.netSavings);
-      document.getElementById('rep-savings-rate').textContent = `Savings rate: ${r.savingsRatePercent}%`;
-      document.getElementById('rep-tx-count').textContent = r.transactionCount;
-      document.getElementById('rep-tx-vol').textContent = `Deposits: ${SmartBankAPI.formatCurrency(r.totalDepositVolume)} | Transfers: ${SmartBankAPI.formatCurrency(r.totalTransferVolume)}`;
+        document.getElementById('rep-income').textContent = SmartBankAPI.formatCurrency(r.totalIncome);
+        document.getElementById('rep-expense').textContent = SmartBankAPI.formatCurrency(r.totalExpense);
+        document.getElementById('rep-savings').textContent = SmartBankAPI.formatCurrency(r.netSavings);
+        document.getElementById('rep-savings-rate').textContent = `Savings rate: ${r.savingsRatePercent}%`;
+        document.getElementById('rep-tx-count').textContent = r.transactionCount;
+        document.getElementById('rep-tx-vol').textContent = `Deposits: ${SmartBankAPI.formatCurrency(r.totalDepositVolume)} | Transfers: ${SmartBankAPI.formatCurrency(r.totalTransferVolume)}`;
 
-      SmartBankCharts.renderIncomeExpenseBar('rep-bar-chart', r.monthlyComparison || []);
-      SmartBankCharts.renderCategoryChart('rep-expense-doughnut', r.expenseByCategory || {}, 'doughnut');
-      SmartBankCharts.renderCategoryChart('rep-income-pie', r.incomeByCategory || {}, 'pie');
-      SmartBankCharts.renderSavingsLineChart('rep-savings-line', r.monthlyComparison || []);
+        SmartBankCharts.renderIncomeExpenseBar('rep-bar-chart', r.monthlyComparison || []);
+        SmartBankCharts.renderCategoryChart('rep-expense-doughnut', r.expenseByCategory || {}, 'doughnut');
+        SmartBankCharts.renderCategoryChart('rep-income-pie', r.incomeByCategory || {}, 'pie');
+        SmartBankCharts.renderSavingsLineChart('rep-savings-line', r.monthlyComparison || []);
 
-      const budWrap = document.getElementById('rep-budget-table');
-      const budgets = r.budgetUtilization || [];
-      budWrap.innerHTML = budgets.length ? `
-        <table class="data-table">
-          <thead><tr><th>Category</th><th>Limit</th><th>Spent</th><th>Remaining</th><th>Usage</th></tr></thead>
-          <tbody>
-            ${budgets.map(b => {
-              const cls = b.alertStatus === 'EXCEEDED' ? 'badge-danger' : b.alertStatus === 'WARNING' ? 'badge-warning' : 'badge-success';
-              return `
-                <tr>
-                  <td style="font-weight:600;">${SmartBankAPI.escapeHtml(b.category)}</td>
-                  <td class="mono">${SmartBankAPI.formatCurrency(b.budgetAmount)}</td>
-                  <td class="mono">${SmartBankAPI.formatCurrency(b.spentAmount)}</td>
-                  <td class="mono">${SmartBankAPI.formatCurrency(b.remainingAmount)}</td>
-                  <td><span class="badge ${cls}">${b.utilizationPercent}%</span></td>
-                </tr>`;
-            }).join('')}
-          </tbody>
-        </table>` : `<div class="empty-state"><p>No budgets set for this period's month.</p></div>`;
-
-      const goalWrap = document.getElementById('rep-goals-table');
-      const goals = r.savingsGoals || [];
-      goalWrap.innerHTML = goals.length ? `
-        <table class="data-table">
-          <thead><tr><th>Goal</th><th>Saved</th><th>Target</th><th>Progress</th><th>Status</th></tr></thead>
-          <tbody>
-            ${goals.map(g => `
-              <tr>
-                <td style="font-weight:600;">${SmartBankAPI.escapeHtml(g.goalName)}</td>
-                <td class="mono">${SmartBankAPI.formatCurrency(g.savedAmount)}</td>
-                <td class="mono">${SmartBankAPI.formatCurrency(g.targetAmount)}</td>
-                <td class="mono" style="font-weight:700;">${g.progressPercent}%</td>
-                <td><span class="badge ${g.status === 'COMPLETED' ? 'badge-success' : 'badge-teal'}">${SmartBankAPI.escapeHtml(g.status)}</span></td>
-              </tr>`).join('')}
-          </tbody>
-        </table>` : `<div class="empty-state"><p>No savings goals created yet.</p></div>`;
-
-      const txWrap = document.getElementById('rep-tx-table');
-      const txs = r.transactions || [];
-      if (!txs.length) {
-        txWrap.innerHTML = `<div class="empty-state"><p>No bank transactions found in this date range.</p></div>`;
-      } else {
-        txWrap.innerHTML = `
+        const budWrap = document.getElementById('rep-budget-table');
+        const budgets = r.budgetUtilization || [];
+        budWrap.innerHTML = budgets.length ? `
           <table class="data-table">
-            <thead>
-              <tr><th>Ref</th><th>Type</th><th>Sender</th><th>Receiver</th><th>Amount</th><th>Status</th><th>Date</th></tr>
-            </thead>
+            <thead><tr><th>Category</th><th>Limit</th><th>Spent</th><th>Remaining</th><th>Usage</th></tr></thead>
             <tbody>
-              ${txs.map(t => `
+              ${budgets.map(b => {
+                const cls = b.alertStatus === 'EXCEEDED' ? 'badge-danger' : b.alertStatus === 'WARNING' ? 'badge-warning' : 'badge-success';
+                return `
+                  <tr>
+                    <td style="font-weight:600;">${SmartBankAPI.escapeHtml(b.category)}</td>
+                    <td class="mono">${SmartBankAPI.formatCurrency(b.budgetAmount)}</td>
+                    <td class="mono">${SmartBankAPI.formatCurrency(b.spentAmount)}</td>
+                    <td class="mono">${SmartBankAPI.formatCurrency(b.remainingAmount)}</td>
+                    <td><span class="badge ${cls}">${b.utilizationPercent}%</span></td>
+                  </tr>`;
+              }).join('')}
+            </tbody>
+          </table>` : `<div class="empty-state"><p>No budgets set for this period's month.</p></div>`;
+
+        const goalWrap = document.getElementById('rep-goals-table');
+        const goals = r.savingsGoals || [];
+        goalWrap.innerHTML = goals.length ? `
+          <table class="data-table">
+            <thead><tr><th>Goal</th><th>Saved</th><th>Target</th><th>Progress</th><th>Status</th></tr></thead>
+            <tbody>
+              ${goals.map(g => `
                 <tr>
-                  <td class="mono">${SmartBankAPI.escapeHtml(t.transactionRef)}</td>
-                  <td><span class="badge badge-teal">${SmartBankAPI.escapeHtml(t.transactionType)}</span></td>
-                  <td class="mono">${t.senderAccountNumber ? SmartBankAPI.escapeHtml(t.senderAccountNumber) : '—'}</td>
-                  <td class="mono">${t.receiverAccountNumber ? SmartBankAPI.escapeHtml(t.receiverAccountNumber) : '—'}</td>
-                  <td class="mono" style="font-weight:700;">${SmartBankAPI.formatCurrency(t.amount)}</td>
-                  <td>${SmartBankAPI.escapeHtml(t.status)}</td>
-                  <td>${SmartBankAPI.formatDateTime(t.transactionDate)}</td>
+                  <td style="font-weight:600;">${SmartBankAPI.escapeHtml(g.goalName)}</td>
+                  <td class="mono">${SmartBankAPI.formatCurrency(g.savedAmount)}</td>
+                  <td class="mono">${SmartBankAPI.formatCurrency(g.targetAmount)}</td>
+                  <td class="mono" style="font-weight:700;">${g.progressPercent}%</td>
+                  <td><span class="badge ${g.status === 'COMPLETED' ? 'badge-success' : 'badge-teal'}">${SmartBankAPI.escapeHtml(g.status)}</span></td>
                 </tr>`).join('')}
             </tbody>
-          </table>`;
-      }
+          </table>` : `<div class="empty-state"><p>No savings goals created yet.</p></div>`;
+
+        const txWrap = document.getElementById('rep-tx-table');
+        const txs = r.transactions || [];
+        if (!txs.length) {
+          txWrap.innerHTML = `<div class="empty-state"><p>No bank transactions found in this date range.</p></div>`;
+        } else {
+          txWrap.innerHTML = `
+            <table class="data-table">
+              <thead>
+                <tr><th>Ref</th><th>Type</th><th>Sender</th><th>Receiver</th><th>Amount</th><th>Status</th><th>Date</th></tr>
+              </thead>
+              <tbody>
+                ${txs.map(t => `
+                  <tr>
+                    <td class="mono">${SmartBankAPI.escapeHtml(t.transactionRef)}</td>
+                    <td><span class="badge badge-teal">${SmartBankAPI.escapeHtml(t.transactionType)}</span></td>
+                    <td class="mono">${t.senderAccountNumber ? SmartBankAPI.escapeHtml(t.senderAccountNumber) : '—'}</td>
+                    <td class="mono">${t.receiverAccountNumber ? SmartBankAPI.escapeHtml(t.receiverAccountNumber) : '—'}</td>
+                    <td class="mono" style="font-weight:700;">${SmartBankAPI.formatCurrency(t.amount)}</td>
+                    <td>${SmartBankAPI.escapeHtml(t.status)}</td>
+                    <td>${SmartBankAPI.formatDateTime(t.transactionDate)}</td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>`;
+        }
+      });
     } catch (err) {
       SmartBankAPI.showToast(err.message, 'error');
     }
@@ -108,8 +110,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  document.getElementById('export-pdf-btn').addEventListener('click', () => {
+  document.getElementById('export-pdf-btn').addEventListener('click', async () => {
     if (!latestReport) return;
+    if (!window.jspdf || !window.jspdf.jsPDF) {
+      try {
+        await SmartBankAPI.loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+      } catch {
+        window.print();
+        return;
+      }
+    }
     if (!window.jspdf || !window.jspdf.jsPDF) {
       window.print();
       return;

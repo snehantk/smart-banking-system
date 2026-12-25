@@ -25,22 +25,24 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('ok-adm-acc-modal').addEventListener('click', closeUserAcc);
 
   const loadStats = async () => {
-    const s = await SmartBankAPI.request('/admin/stats');
-    document.getElementById('adm-customers').textContent = s.totalCustomers;
-    document.getElementById('adm-accounts-sub').textContent = `${s.totalAccounts} total accounts`;
-    document.getElementById('adm-liquidity').textContent = SmartBankAPI.formatCurrency(s.totalSystemLiquidity);
-    document.getElementById('adm-active-acc').textContent = `${s.activeAccounts} active accounts`;
-    document.getElementById('adm-tx-count').textContent = s.totalTransactions;
-    document.getElementById('adm-tx-vol').textContent = `Transfers: ${SmartBankAPI.formatCurrency(s.totalTransferVolume)}`;
-    document.getElementById('adm-complaints').textContent = s.openComplaints;
+    await SmartBankAPI.fetchFast('/admin/stats', (s) => {
+      if (!s) return;
+      document.getElementById('adm-customers').textContent = s.totalCustomers;
+      document.getElementById('adm-accounts-sub').textContent = `${s.totalAccounts} total accounts`;
+      document.getElementById('adm-liquidity').textContent = SmartBankAPI.formatCurrency(s.totalSystemLiquidity);
+      document.getElementById('adm-active-acc').textContent = `${s.activeAccounts} active accounts`;
+      document.getElementById('adm-tx-count').textContent = s.totalTransactions;
+      document.getElementById('adm-tx-vol').textContent = `Transfers: ${SmartBankAPI.formatCurrency(s.totalTransferVolume)}`;
+      document.getElementById('adm-complaints').textContent = s.openComplaints;
 
-    SmartBankCharts.renderCategoryChart('adm-volume-chart', {
-      Deposits: s.totalDepositVolume,
-      Withdrawals: s.totalWithdrawalVolume,
-      Transfers: s.totalTransferVolume
-    }, 'pie');
+      SmartBankCharts.renderCategoryChart('adm-volume-chart', {
+        Deposits: s.totalDepositVolume,
+        Withdrawals: s.totalWithdrawalVolume,
+        Transfers: s.totalTransferVolume
+      }, 'pie');
 
-    SmartBankCharts.renderCategoryChart('adm-count-chart', s.transactionCountsByType || {}, 'doughnut');
+      SmartBankCharts.renderCategoryChart('adm-count-chart', s.transactionCountsByType || {}, 'doughnut');
+    });
   };
 
   let allCustomers = [];
@@ -104,8 +106,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   const loadCustomers = async () => {
-    allCustomers = await SmartBankAPI.request('/admin/customers');
-    renderCustomers();
+    await SmartBankAPI.fetchFast('/admin/customers', (data) => {
+      allCustomers = data || [];
+      renderCustomers();
+    });
   };
 
   const renderAccounts = () => {
@@ -162,8 +166,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   const loadAccounts = async () => {
-    allAccounts = await SmartBankAPI.request('/admin/accounts');
-    renderAccounts();
+    await SmartBankAPI.fetchFast('/admin/accounts', (data) => {
+      allAccounts = data || [];
+      renderAccounts();
+    });
   };
 
   document.getElementById('adm-cust-search').addEventListener('input', renderCustomers);
