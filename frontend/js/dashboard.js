@@ -135,7 +135,13 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   try {
-    await SmartBankAPI.fetchFast('/dashboard', renderDashboard);
+    await SmartBankAPI.fetchFast('/dashboard', (data, fromCache) => {
+      renderDashboard(data);
+      if (!fromCache && data) {
+        SmartBankAPI.seedFromDashboard(data);
+        setTimeout(() => SmartBankAPI.warmUserPages(), 120);
+      }
+    });
   } catch (err) {
     SmartBankAPI.showToast(err.message || 'Failed to load dashboard data.', 'error');
   }

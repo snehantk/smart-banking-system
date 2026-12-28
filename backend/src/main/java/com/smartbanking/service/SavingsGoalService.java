@@ -40,10 +40,9 @@ public class SavingsGoalService {
         this.activityLogService = activityLogService;
     }
 
-    @Transactional(readOnly = true)
     public List<SavingsGoalDto> getMyGoals() {
-        User user = currentUserService.getCurrentUser();
-        return savingsGoalRepository.findByUserIdOrderByTargetDateAscIdDesc(user.getId())
+        Long userId = currentUserService.getCurrentUserId();
+        return savingsGoalRepository.findByUserIdOrderByTargetDateAscIdDesc(userId)
                 .stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());

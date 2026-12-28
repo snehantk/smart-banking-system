@@ -95,8 +95,9 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest req, boolean adminPortal) {
         String email = req.getEmail().trim().toLowerCase();
-        User user = userRepository.findByEmailIgnoreCase(email)
-                .orElseThrow(() -> new UnauthorizedException("Invalid email or password."));
+        User user = userRepository.findByEmail(email)
+                .orElseGet(() -> userRepository.findByEmailIgnoreCase(email)
+                        .orElseThrow(() -> new UnauthorizedException("Invalid email or password.")));
 
         if (!passwordEncoder.matches(req.getPassword(), user.getPassword())) {
             throw new UnauthorizedException("Invalid email or password.");

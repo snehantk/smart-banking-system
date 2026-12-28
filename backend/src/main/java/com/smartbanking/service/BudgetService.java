@@ -40,33 +40,34 @@ public class BudgetService {
         this.activityLogService = activityLogService;
     }
 
-    @Transactional(readOnly = true)
     public List<BudgetDto> getBudgets(Integer month, Integer year) {
-        User user = currentUserService.getCurrentUser();
+        Long userId = currentUserService.getCurrentUserId();
         if (month != null && year != null) {
             LocalDate start = LocalDate.of(year, month, 1);
             LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
-            List<Expense> monthExpenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
-                    user.getId(), start, end);
-            return getBudgetsForPeriodWithExpenses(user.getId(), month, year, monthExpenses);
+            java.util.concurrent.CompletableFuture<List<Expense>> expFuture = java.util.concurrent.CompletableFuture
+                    .supplyAsync(() -> expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
+                            userId, start, end));
+            List<Budget> budgets = budgetRepository.findByUserIdAndYearAndMonthOrderByCategoryAsc(userId, year, month);
+            return getBudgetsFromLoaded(budgets, expFuture.join());
         }
-        List<Budget> budgets = budgetRepository.findByUserIdOrderByYearDescMonthDescCategoryAsc(user.getId());
-        return budgets.stream().map(b -> toDto(b, user.getId())).collect(Collectors.toList());
+        List<Budget> budgets = budgetRepository.findByUserIdOrderByYearDescMonthDescCategoryAsc(userId);
+        return budgets.stream().map(b -> toDto(b, userId)).collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
     public List<BudgetDto> getBudgetsForPeriodWithExpenses(Long userId, int month, int year, List<Expense> monthExpenses) {
         List<Budget> budgets = budgetRepository.findByUserIdAndYearAndMonthOrderByCategoryAsc(userId, year, month);
-        if (budgets.isEmpty()) {
+        return getBudgetsFromLoaded(budgets, monthExpenses);
+    }
+
+    public List<BudgetDto> getBudgetsFromLoaded(List<Budget> budgets, List<Expense> monthExpenses) {
+        if (budgets == null || budgets.isEmpty()) {
             return java.util.Collections.emptyList();
         }
         Map<String, BigDecimal> spentByCat = new HashMap<String, BigDecimal>();
         if (monthExpenses != null) {
             for (Expense e : monthExpenses) {
-                if (e.getExpenseDate() != null
-                        && e.getExpenseDate().getMonthValue() == month
-                        && e.getExpenseDate().getYear() == year
-                        && e.getCategory() != null) {
+                if (e.getCategory() != null && e.getAmount() != null) {
                     spentByCat.merge(e.getCategory().toLowerCase(), e.getAmount(), BigDecimal::add);
                 }
             }

@@ -599,11 +599,11 @@ const SmartBank3D = (() => {
       return {
         triggerLaunch(callback) {
           launching = true;
-          setTimeout(callback, 650);
+          setTimeout(callback, 240);
         }
       };
     } catch {
-      return { triggerLaunch: (cb) => setTimeout(cb, 320) };
+      return { triggerLaunch: (cb) => setTimeout(cb, 180) };
     }
   }
 

@@ -27,10 +27,9 @@ public class ComplaintService {
         this.activityLogService = activityLogService;
     }
 
-    @Transactional(readOnly = true)
     public List<ComplaintDto> getMyComplaints() {
-        User user = currentUserService.getCurrentUser();
-        return complaintRepository.findByUserIdOrderByCreatedAtDesc(user.getId())
+        Long userId = currentUserService.getCurrentUserId();
+        return complaintRepository.findByUserIdOrderByCreatedAtDesc(userId)
                 .stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());

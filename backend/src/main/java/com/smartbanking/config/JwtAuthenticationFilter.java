@@ -39,10 +39,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             if (claims != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 String email = claims.getSubject();
                 String role = claims.get("role", String.class);
+                Number uidNum = claims.get("uid", Number.class);
                 if (StringUtils.hasText(email) && StringUtils.hasText(role)) {
                     UsernamePasswordAuthenticationToken auth = new UsernamePasswordAuthenticationToken(
                             email, null, Collections.singletonList(new SimpleGrantedAuthority(role)));
-                    auth.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
+                    auth.setDetails(uidNum != null ? uidNum.longValue() : new WebAuthenticationDetailsSource().buildDetails(request));
                     SecurityContextHolder.getContext().setAuthentication(auth);
                 } else if (StringUtils.hasText(email)) {
                     UserDetails userDetails = userDetailsService.loadUserByUsername(email);

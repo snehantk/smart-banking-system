@@ -148,10 +148,9 @@ public class TransactionService {
         return toDto(saved);
     }
 
-    @Transactional(readOnly = true)
     public List<TransactionDto> getMyTransactions(String search, String type, LocalDate startDate, LocalDate endDate) {
-        User user = currentUserService.getCurrentUser();
-        List<Transaction> all = transactionRepository.findAllForUser(user.getId());
+        Long userId = currentUserService.getCurrentUserId();
+        List<Transaction> all = transactionRepository.findAllForUser(userId);
         return filterTransactions(all, search, type, startDate, endDate);
     }
 

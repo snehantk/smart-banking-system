@@ -5,14 +5,17 @@ import com.smartbanking.entity.*;
 import com.smartbanking.repository.*;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PreDestroy;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.format.TextStyle;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Service
@@ -23,18 +26,25 @@ public class DashboardAndReportService {
     private final IncomeRepository incomeRepository;
     private final ExpenseRepository expenseRepository;
     private final SavingsGoalRepository savingsGoalRepository;
+    private final BudgetRepository budgetRepository;
     private final AccountService accountService;
     private final TransactionService transactionService;
     private final BudgetService budgetService;
     private final SavingsGoalService savingsGoalService;
     private final FinanceService financeService;
     private final CurrentUserService currentUserService;
+    private final ExecutorService readPool = Executors.newFixedThreadPool(8, r -> {
+        Thread t = new Thread(r, "dashboard-read-worker");
+        t.setDaemon(true);
+        return t;
+    });
 
     public DashboardAndReportService(AccountRepository accountRepository,
                                      TransactionRepository transactionRepository,
                                      IncomeRepository incomeRepository,
                                      ExpenseRepository expenseRepository,
                                      SavingsGoalRepository savingsGoalRepository,
+                                     BudgetRepository budgetRepository,
                                      AccountService accountService,
                                      TransactionService transactionService,
                                      BudgetService budgetService,
@@ -46,6 +56,7 @@ public class DashboardAndReportService {
         this.incomeRepository = incomeRepository;
         this.expenseRepository = expenseRepository;
         this.savingsGoalRepository = savingsGoalRepository;
+        this.budgetRepository = budgetRepository;
         this.accountService = accountService;
         this.transactionService = transactionService;
         this.budgetService = budgetService;
@@ -54,25 +65,48 @@ public class DashboardAndReportService {
         this.currentUserService = currentUserService;
     }
 
-    @Transactional(readOnly = true)
+    @PreDestroy
+    public void shutdown() {
+        readPool.shutdown();
+    }
+
     public DashboardSummaryDto getUserDashboard() {
-        User user = currentUserService.getCurrentUser();
+        Long userId = currentUserService.getCurrentUserId();
         LocalDate now = LocalDate.now();
         YearMonth currentYm = YearMonth.from(now);
         LocalDate trendStart = currentYm.minusMonths(5).atDay(1);
         LocalDate monthEnd = currentYm.atEndOfMonth();
 
-        List<AccountDto> accounts = accountRepository.findByUserIdOrderByCreatedAtAsc(user.getId())
-                .stream().map(accountService::toDto).collect(Collectors.toList());
-        List<TransactionDto> recentTx = transactionRepository.findRecentForUser(user.getId(), PageRequest.of(0, 6))
-                .stream().map(transactionService::toDto).collect(Collectors.toList());
-        List<SavingsGoalDto> goals = savingsGoalRepository.findByUserIdOrderByTargetDateAscIdDesc(user.getId())
-                .stream().map(savingsGoalService::toDto).collect(Collectors.toList());
+        CompletableFuture<List<AccountDto>> accountsFuture = CompletableFuture.supplyAsync(
+                () -> accountRepository.findByUserIdOrderByCreatedAtAsc(userId)
+                        .stream().map(accountService::toDto).collect(Collectors.toList()),
+                readPool);
+        CompletableFuture<List<TransactionDto>> recentTxFuture = CompletableFuture.supplyAsync(
+                () -> transactionRepository.findRecentForUser(userId, PageRequest.of(0, 6))
+                        .stream().map(transactionService::toDto).collect(Collectors.toList()),
+                readPool);
+        CompletableFuture<List<SavingsGoalDto>> goalsFuture = CompletableFuture.supplyAsync(
+                () -> savingsGoalRepository.findByUserIdOrderByTargetDateAscIdDesc(userId)
+                        .stream().map(savingsGoalService::toDto).collect(Collectors.toList()),
+                readPool);
+        CompletableFuture<List<Income>> incomesFuture = CompletableFuture.supplyAsync(
+                () -> incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, trendStart, monthEnd),
+                readPool);
+        CompletableFuture<List<Expense>> expensesFuture = CompletableFuture.supplyAsync(
+                () -> expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, trendStart, monthEnd),
+                readPool);
+        CompletableFuture<List<Budget>> budgetsFuture = CompletableFuture.supplyAsync(
+                () -> budgetRepository.findByUserIdAndYearAndMonthOrderByCategoryAsc(userId, now.getYear(), now.getMonthValue()),
+                readPool);
 
-        List<Income> sixMonthIncomes = incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(
-                user.getId(), trendStart, monthEnd);
-        List<Expense> sixMonthExpenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
-                user.getId(), trendStart, monthEnd);
+        CompletableFuture.allOf(accountsFuture, recentTxFuture, goalsFuture, incomesFuture, expensesFuture, budgetsFuture).join();
+
+        List<AccountDto> accounts = accountsFuture.join();
+        List<TransactionDto> recentTx = recentTxFuture.join();
+        List<SavingsGoalDto> goals = goalsFuture.join();
+        List<Income> sixMonthIncomes = incomesFuture.join();
+        List<Expense> sixMonthExpenses = expensesFuture.join();
+        List<Budget> monthBudgets = budgetsFuture.join();
 
         BigDecimal totalBalance = accounts.stream()
                 .filter(a -> !"CLOSED".equals(a.getStatus()))
@@ -102,8 +136,7 @@ public class DashboardAndReportService {
         }
 
         BigDecimal monthlySavings = monthlyIncome.subtract(monthlyExpenses);
-        List<BudgetDto> budgets = budgetService.getBudgetsForPeriodWithExpenses(
-                user.getId(), now.getMonthValue(), now.getYear(), currentMonthExpenses);
+        List<BudgetDto> budgets = budgetService.getBudgetsFromLoaded(monthBudgets, currentMonthExpenses);
         List<Map<String, Object>> trend = aggregateMonthlyTrend(sixMonthIncomes, sixMonthExpenses, currentYm, 6);
 
         DashboardSummaryDto dto = new DashboardSummaryDto();
@@ -121,9 +154,8 @@ public class DashboardAndReportService {
         return dto;
     }
 
-    @Transactional(readOnly = true)
     public ReportResponseDto getReport(LocalDate startDate, LocalDate endDate) {
-        User user = currentUserService.getCurrentUser();
+        Long userId = currentUserService.getCurrentUserId();
         LocalDate end = endDate != null ? endDate : LocalDate.now();
         LocalDate start = startDate != null ? startDate : end.withDayOfMonth(1);
         if (start.isAfter(end)) {
@@ -131,11 +163,50 @@ public class DashboardAndReportService {
             start = end;
             end = tmp;
         }
+        final LocalDate finalStart = start;
+        final LocalDate finalEnd = end;
+        YearMonth currentYm = YearMonth.now();
+        LocalDate trendStart = currentYm.minusMonths(5).atDay(1);
+        LocalDate trendEnd = currentYm.atEndOfMonth();
+        LocalDate budgetMonthStart = finalEnd.withDayOfMonth(1);
+        LocalDate budgetMonthEnd = budgetMonthStart.withDayOfMonth(budgetMonthStart.lengthOfMonth());
 
-        List<Income> incomes = incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(user.getId(), start, end);
-        List<Expense> expenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(user.getId(), start, end);
-        List<TransactionDto> txs = transactionService.filterTransactions(
-                transactionRepository.findAllForUser(user.getId()), null, null, start, end);
+        CompletableFuture<List<Income>> incomesFuture = CompletableFuture.supplyAsync(
+                () -> incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, finalStart, finalEnd),
+                readPool);
+        CompletableFuture<List<Expense>> expensesFuture = CompletableFuture.supplyAsync(
+                () -> expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, finalStart, finalEnd),
+                readPool);
+        CompletableFuture<List<TransactionDto>> txFuture = CompletableFuture.supplyAsync(
+                () -> transactionService.filterTransactions(
+                        transactionRepository.findAllForUser(userId), null, null, finalStart, finalEnd),
+                readPool);
+        CompletableFuture<List<Income>> trendIncFuture = CompletableFuture.supplyAsync(
+                () -> incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, trendStart, trendEnd),
+                readPool);
+        CompletableFuture<List<Expense>> trendExpFuture = CompletableFuture.supplyAsync(
+                () -> expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, trendStart, trendEnd),
+                readPool);
+        CompletableFuture<List<BudgetDto>> budgetsFuture = CompletableFuture.supplyAsync(
+                () -> {
+                    List<Budget> bs = budgetRepository.findByUserIdAndYearAndMonthOrderByCategoryAsc(
+                            userId, finalEnd.getYear(), finalEnd.getMonthValue());
+                    if (bs.isEmpty()) return Collections.emptyList();
+                    List<Expense> bExp = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(
+                            userId, budgetMonthStart, budgetMonthEnd);
+                    return budgetService.getBudgetsFromLoaded(bs, bExp);
+                },
+                readPool);
+        CompletableFuture<List<SavingsGoalDto>> goalsFuture = CompletableFuture.supplyAsync(
+                () -> savingsGoalRepository.findByUserIdOrderByTargetDateAscIdDesc(userId)
+                        .stream().map(savingsGoalService::toDto).collect(Collectors.toList()),
+                readPool);
+
+        CompletableFuture.allOf(incomesFuture, expensesFuture, txFuture, trendIncFuture, trendExpFuture, budgetsFuture, goalsFuture).join();
+
+        List<Income> incomes = incomesFuture.join();
+        List<Expense> expenses = expensesFuture.join();
+        List<TransactionDto> txs = txFuture.join();
 
         BigDecimal totalIncome = incomes.stream().map(Income::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal totalExpense = expenses.stream().map(Expense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
@@ -166,8 +237,8 @@ public class DashboardAndReportService {
         }
 
         ReportResponseDto report = new ReportResponseDto();
-        report.setStartDate(start);
-        report.setEndDate(end);
+        report.setStartDate(finalStart);
+        report.setEndDate(finalEnd);
         report.setTotalIncome(totalIncome);
         report.setTotalExpense(totalExpense);
         report.setNetSavings(netSavings);
@@ -178,16 +249,15 @@ public class DashboardAndReportService {
         report.setTotalTransferVolume(transferVol);
         report.setIncomeByCategory(incomeByCat);
         report.setExpenseByCategory(expenseByCat);
-        report.setMonthlyComparison(buildMonthlyTrend(user.getId(), 6));
-        report.setBudgetUtilization(budgetService.getBudgets(end.getMonthValue(), end.getYear()));
-        report.setSavingsGoals(savingsGoalService.getMyGoals());
+        report.setMonthlyComparison(aggregateMonthlyTrend(trendIncFuture.join(), trendExpFuture.join(), currentYm, 6));
+        report.setBudgetUtilization(budgetsFuture.join());
+        report.setSavingsGoals(goalsFuture.join());
         report.setTransactions(txs);
         report.setIncomes(incomes.stream().map(financeService::toIncomeDto).collect(Collectors.toList()));
         report.setExpenses(expenses.stream().map(financeService::toExpenseDto).collect(Collectors.toList()));
         return report;
     }
 
-    @Transactional(readOnly = true)
     public String exportReportCsv(LocalDate startDate, LocalDate endDate) {
         ReportResponseDto r = getReport(startDate, endDate);
         StringBuilder sb = new StringBuilder();

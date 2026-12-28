@@ -37,12 +37,11 @@ public class FinanceService {
         this.activityLogService = activityLogService;
     }
 
-    @Transactional(readOnly = true)
     public List<IncomeExpenseDto> getIncomes(LocalDate startDate, LocalDate endDate) {
-        User user = currentUserService.getCurrentUser();
+        Long userId = currentUserService.getCurrentUserId();
         List<Income> list = (startDate != null && endDate != null)
-                ? incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(user.getId(), startDate, endDate)
-                : incomeRepository.findByUserIdOrderByIncomeDateDescIdDesc(user.getId());
+                ? incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, startDate, endDate)
+                : incomeRepository.findByUserIdOrderByIncomeDateDescIdDesc(userId);
         return list.stream().map(this::toIncomeDto).collect(Collectors.toList());
     }
 
@@ -87,12 +86,11 @@ public class FinanceService {
         activityLogService.log(user, "Deleted income record #" + id);
     }
 
-    @Transactional(readOnly = true)
     public List<IncomeExpenseDto> getExpenses(LocalDate startDate, LocalDate endDate) {
-        User user = currentUserService.getCurrentUser();
+        Long userId = currentUserService.getCurrentUserId();
         List<Expense> list = (startDate != null && endDate != null)
-                ? expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(user.getId(), startDate, endDate)
-                : expenseRepository.findByUserIdOrderByExpenseDateDescIdDesc(user.getId());
+                ? expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, startDate, endDate)
+                : expenseRepository.findByUserIdOrderByExpenseDateDescIdDesc(userId);
         return list.stream().map(this::toExpenseDto).collect(Collectors.toList());
     }
 
@@ -137,14 +135,15 @@ public class FinanceService {
         activityLogService.log(user, "Deleted expense record #" + id);
     }
 
-    @Transactional(readOnly = true)
     public Map<String, Object> getMonthlySummary(int month, int year) {
-        User user = currentUserService.getCurrentUser();
+        Long userId = currentUserService.getCurrentUserId();
         LocalDate start = LocalDate.of(year, month, 1);
         LocalDate end = start.withDayOfMonth(start.lengthOfMonth());
 
-        List<Income> incomes = incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(user.getId(), start, end);
-        List<Expense> expenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(user.getId(), start, end);
+        java.util.concurrent.CompletableFuture<List<Income>> incomesFuture = java.util.concurrent.CompletableFuture
+                .supplyAsync(() -> incomeRepository.findByUserIdAndIncomeDateBetweenOrderByIncomeDateDescIdDesc(userId, start, end));
+        List<Expense> expenses = expenseRepository.findByUserIdAndExpenseDateBetweenOrderByExpenseDateDescIdDesc(userId, start, end);
+        List<Income> incomes = incomesFuture.join();
 
         BigDecimal totalIncome = incomes.stream().map(Income::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);
         BigDecimal totalExpense = expenses.stream().map(Expense::getAmount).reduce(BigDecimal.ZERO, BigDecimal::add);

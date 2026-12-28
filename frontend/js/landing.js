@@ -5,7 +5,7 @@ document.addEventListener('DOMContentLoaded', () => {
     curtain.classList.add('active');
     setTimeout(() => {
       curtain.classList.remove('active');
-    }, 900);
+    }, 260);
   }
 
   SmartBank3D.initAmbientMesh('ambient-bg-canvas');

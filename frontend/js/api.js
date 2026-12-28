@@ -294,6 +294,57 @@ const SmartBankAPI = (() => {
     }
   }
 
+  function seedFromDashboard(data) {
+    if (!data || !getToken()) return;
+    const now = new Date();
+    const budgetPath = `/budgets?month=${now.getMonth() + 1}&year=${now.getFullYear()}`;
+    if (Array.isArray(data.accounts)) setCachedEntry('/accounts', data.accounts);
+    if (Array.isArray(data.budgets)) setCachedEntry(budgetPath, data.budgets);
+    if (Array.isArray(data.savingsGoals)) setCachedEntry('/savings', data.savingsGoals);
+  }
+
+  function warmUserPages() {
+    const user = getUser();
+    if (!user || !getToken() || user.role === 'ROLE_ADMIN') return;
+    try {
+      const uid = getTokenUid();
+      const key = `sb_pages_warmed_${uid}`;
+      const prev = Number(sessionStorage.getItem(key) || 0);
+      if (Date.now() - prev < 60000) return;
+      sessionStorage.setItem(key, String(Date.now()));
+    } catch {
+      // Ignore storage errors
+    }
+
+    const pages = ['accounts.html', 'transactions.html', 'expenses.html', 'budgets.html', 'savings.html', 'reports.html'];
+    pages.forEach(p => {
+      if (!prefetchedUrls.has(p)) {
+        prefetchedUrls.add(p);
+        const link = document.createElement('link');
+        link.rel = 'prefetch';
+        link.href = p;
+        link.as = 'document';
+        document.head.appendChild(link);
+      }
+    });
+
+    const today = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const todayStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-${pad(today.getDate())}`;
+    const monthStartStr = `${today.getFullYear()}-${pad(today.getMonth() + 1)}-01`;
+    const endpoints = [
+      '/complaints',
+      '/transactions?',
+      '/finance/income',
+      '/finance/expenses',
+      '/finance/summary',
+      `/reports?startDate=${monthStartStr}&endDate=${todayStr}`
+    ];
+    endpoints.forEach(ep => {
+      if (!getCachedEntry(ep)) warmEndpoint(ep);
+    });
+  }
+
   async function downloadFile(path, filename) {
     const token = getToken();
     const res = await fetch(`${API_BASE}${path}`, {
@@ -571,6 +622,8 @@ const SmartBankAPI = (() => {
     consumePrefetch,
     fetchFast,
     prefetchRoute,
+    seedFromDashboard,
+    warmUserPages,
     downloadFile,
     requireAuth,
     logout,

@@ -36,10 +36,9 @@ public class AccountService {
         this.activityLogService = activityLogService;
     }
 
-    @Transactional(readOnly = true)
     public List<AccountDto> getMyAccounts() {
-        User user = currentUserService.getCurrentUser();
-        return accountRepository.findByUserIdOrderByCreatedAtAsc(user.getId())
+        Long userId = currentUserService.getCurrentUserId();
+        return accountRepository.findByUserIdOrderByCreatedAtAsc(userId)
                 .stream()
                 .map(this::toDto)
                 .collect(Collectors.toList());
