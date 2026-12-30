@@ -4,9 +4,13 @@ import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "users", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_users_email", columnNames = "email")
-})
+@Table(name = "users",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uq_users_email", columnNames = "email")
+        },
+        indexes = {
+                @Index(name = "idx_users_role", columnList = "role")
+        })
 public class User {
 
     @Id

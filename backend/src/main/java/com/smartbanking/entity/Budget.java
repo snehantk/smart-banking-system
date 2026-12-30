@@ -4,9 +4,13 @@ import javax.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
-@Table(name = "budgets", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_budgets_user_cat_period", columnNames = {"user_id", "category", "month", "year"})
-})
+@Table(name = "budgets",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uq_budgets_user_cat_period", columnNames = {"user_id", "category", "month", "year"})
+        },
+        indexes = {
+                @Index(name = "idx_budgets_user_period", columnList = "user_id, year, month")
+        })
 public class Budget {
 
     @Id

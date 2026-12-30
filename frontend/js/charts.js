@@ -3,7 +3,37 @@
  */
 
 const SmartBankCharts = (() => {
+  const CHART_CDN = 'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js';
   const registry = {};
+  const pending = {};
+  let chartLoadPromise = null;
+
+  function ensureChartLib(canvasId, fn, args) {
+    if (typeof Chart !== 'undefined') return true;
+    pending[canvasId] = () => fn(...args);
+    if (!chartLoadPromise) {
+      const loader = (typeof SmartBankAPI !== 'undefined' && SmartBankAPI.loadScript)
+        ? SmartBankAPI.loadScript(CHART_CDN)
+        : new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = CHART_CDN;
+            s.async = true;
+            s.onload = () => resolve();
+            s.onerror = reject;
+            document.head.appendChild(s);
+          });
+      chartLoadPromise = loader.then(() => {
+        if (typeof Chart === 'undefined') return;
+        const queued = Object.keys(pending);
+        queued.forEach((id) => {
+          const run = pending[id];
+          delete pending[id];
+          if (run) run();
+        });
+      }).catch(() => {});
+    }
+    return false;
+  }
 
   const PALETTE = [
     '#0d9488', '#2563eb', '#4f46e5', '#f59e0b',
@@ -19,7 +49,8 @@ const SmartBankCharts = (() => {
 
   function renderIncomeExpenseBar(canvasId, trendData) {
     const el = document.getElementById(canvasId);
-    if (!el || typeof Chart === 'undefined') return;
+    if (!el) return;
+    if (!ensureChartLib(canvasId, renderIncomeExpenseBar, [canvasId, trendData])) return;
     destroyChart(canvasId);
 
     const labels = (trendData || []).map(d => d.label);
@@ -65,7 +96,8 @@ const SmartBankCharts = (() => {
 
   function renderCategoryChart(canvasId, categoryMap, type = 'doughnut') {
     const el = document.getElementById(canvasId);
-    if (!el || typeof Chart === 'undefined') return;
+    if (!el) return;
+    if (!ensureChartLib(canvasId, renderCategoryChart, [canvasId, categoryMap, type])) return;
     destroyChart(canvasId);
 
     const entries = Object.entries(categoryMap || {});
@@ -96,7 +128,8 @@ const SmartBankCharts = (() => {
 
   function renderSavingsLineChart(canvasId, trendData) {
     const el = document.getElementById(canvasId);
-    if (!el || typeof Chart === 'undefined') return;
+    if (!el) return;
+    if (!ensureChartLib(canvasId, renderSavingsLineChart, [canvasId, trendData])) return;
     destroyChart(canvasId);
 
     const labels = (trendData || []).map(d => d.label);

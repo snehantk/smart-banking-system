@@ -56,8 +56,8 @@ public class AuthController {
     @PostMapping("/logout")
     public ResponseEntity<Map<String, String>> logout() {
         try {
-            User user = currentUserService.getCurrentUser();
-            activityLogService.log(user, "Logged out of SmartBank");
+            Long userId = currentUserService.getCurrentUserId();
+            activityLogService.logAsync(userId, "Logged out of SmartBank");
         } catch (Exception ignored) {
         }
         return ResponseEntity.ok(Collections.singletonMap("message", "Logged out successfully."));

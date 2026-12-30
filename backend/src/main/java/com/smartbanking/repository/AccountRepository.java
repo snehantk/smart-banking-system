@@ -36,4 +36,8 @@ public interface AccountRepository extends JpaRepository<Account, Long> {
 
     @Query("SELECT COALESCE(SUM(a.balance), 0) FROM Account a WHERE a.status <> 'CLOSED'")
     BigDecimal sumAllSystemBalances();
+
+    @Query("SELECT COUNT(a), COALESCE(SUM(CASE WHEN a.status = 'ACTIVE' THEN 1 ELSE 0 END), 0), " +
+           "COALESCE(SUM(CASE WHEN a.status <> 'CLOSED' THEN a.balance ELSE 0 END), 0) FROM Account a")
+    List<Object[]> summarizeAccountStats();
 }

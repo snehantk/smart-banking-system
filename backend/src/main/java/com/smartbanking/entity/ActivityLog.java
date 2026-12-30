@@ -4,7 +4,11 @@ import javax.persistence.*;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "activity_logs")
+@Table(name = "activity_logs",
+        indexes = {
+                @Index(name = "idx_logs_user", columnList = "user_id"),
+                @Index(name = "idx_logs_date", columnList = "activity_date")
+        })
 public class ActivityLog {
 
     @Id

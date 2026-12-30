@@ -63,6 +63,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const btn = document.getElementById('login-submit-btn');
       btn.disabled = true;
       btn.innerHTML = 'Signing In...';
+      const slowHintTimer = setTimeout(() => {
+        if (btn.disabled) btn.innerHTML = 'Connecting to server...';
+      }, 2200);
 
       try {
         const email = document.getElementById('login-email').value.trim();
@@ -77,6 +80,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (err) {
         showError(err.message || 'Login failed. Please check your credentials.');
       } finally {
+        clearTimeout(slowHintTimer);
         btn.disabled = false;
         btn.innerHTML = 'Sign In <i class="bi bi-box-arrow-in-right"></i>';
       }
@@ -104,6 +108,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const btn = document.getElementById('register-submit-btn');
       btn.disabled = true;
       btn.innerHTML = 'Creating Account...';
+      const slowHintTimer = setTimeout(() => {
+        if (btn.disabled) btn.innerHTML = 'Connecting to server...';
+      }, 2200);
 
       try {
         const res = await SmartBankAPI.request('/auth/register', {
@@ -115,6 +122,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } catch (err) {
         showError(err.message || 'Registration failed.');
       } finally {
+        clearTimeout(slowHintTimer);
         btn.disabled = false;
         btn.innerHTML = 'Create SmartBank Account <i class="bi bi-person-plus-fill"></i>';
       }

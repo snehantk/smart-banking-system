@@ -5,7 +5,11 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Entity
-@Table(name = "income")
+@Table(name = "income",
+        indexes = {
+                @Index(name = "idx_income_user_date", columnList = "user_id, income_date"),
+                @Index(name = "idx_income_category", columnList = "category")
+        })
 public class Income {
 
     @Id

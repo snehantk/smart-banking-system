@@ -44,4 +44,8 @@ public interface TransactionRepository extends JpaRepository<Transaction, Long> 
     BigDecimal sumAmountByType(@Param("type") TransactionType type);
 
     long countByTransactionType(TransactionType type);
+
+    @Query("SELECT t.transactionType, COUNT(t), COALESCE(SUM(CASE WHEN t.status = 'SUCCESS' THEN t.amount ELSE 0 END), 0) " +
+           "FROM Transaction t GROUP BY t.transactionType")
+    List<Object[]> summarizeByTransactionType();
 }

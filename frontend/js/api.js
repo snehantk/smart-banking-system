@@ -159,15 +159,25 @@ const SmartBankAPI = (() => {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutMs = options.timeoutMs || (path.startsWith('/auth/') ? 65000 : 25000);
+    const timeoutId = controller ? setTimeout(() => controller.abort(), timeoutMs) : null;
+
     let res;
     try {
       res = await fetch(`${API_BASE}${path}`, {
         method,
         headers,
-        body: options.body ? JSON.stringify(options.body) : undefined
+        body: options.body ? JSON.stringify(options.body) : undefined,
+        signal: controller ? controller.signal : undefined
       });
-    } catch {
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        throw new Error('Server request timed out. If the server is waking up, please retry in a moment.');
+      }
       throw new Error(`Unable to reach SmartBank server (${API_BASE}). Please verify the backend server is running.`);
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
     }
 
     if (res.status === 401 && !path.startsWith('/auth/')) {
@@ -378,11 +388,18 @@ const SmartBankAPI = (() => {
     return user;
   }
 
-  async function logout() {
-    try {
-      await request('/auth/logout', { method: 'POST' });
-    } catch {
-      // Ignore network errors on logout
+  function logout() {
+    const token = getToken();
+    if (token) {
+      try {
+        fetch(`${API_BASE}/auth/logout`, {
+          method: 'POST',
+          keepalive: true,
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }
+        }).catch(() => {});
+      } catch {
+        // Ignore network errors on logout
+      }
     }
     clearSession();
     window.location.href = 'login.html';

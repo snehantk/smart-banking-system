@@ -5,9 +5,14 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Entity
-@Table(name = "accounts", uniqueConstraints = {
-        @UniqueConstraint(name = "uq_accounts_number", columnNames = "account_number")
-})
+@Table(name = "accounts",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uq_accounts_number", columnNames = "account_number")
+        },
+        indexes = {
+                @Index(name = "idx_accounts_user", columnList = "user_id"),
+                @Index(name = "idx_accounts_status", columnList = "status")
+        })
 public class Account {
 
     @Id
