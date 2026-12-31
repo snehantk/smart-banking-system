@@ -59,6 +59,7 @@ public class DataInitializer implements CommandLineRunner {
     @Transactional
     public void run(String... args) {
         if (!seedDemoData || userRepository.count() > 0) {
+            warmAuthEngine();
             return;
         }
 
@@ -114,6 +115,15 @@ public class DataInitializer implements CommandLineRunner {
         createLog(priya, "Demo customer account provisioned (SB1000389120)");
 
         log.info("Demo dataset seeded successfully.");
+        warmAuthEngine();
+    }
+
+    private void warmAuthEngine() {
+        try {
+            userRepository.findByEmail("aarav@smartbank.demo")
+                    .ifPresent(u -> passwordEncoder.matches("warmup-probe", u.getPassword()));
+        } catch (Exception ignored) {
+        }
     }
 
     private User createUser(String name, String email, String phone, String rawPassword, Role role) {

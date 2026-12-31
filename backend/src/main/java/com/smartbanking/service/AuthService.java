@@ -107,7 +107,7 @@ public class AuthService {
             throw new UnauthorizedException("Administrator privileges are required for the Admin portal.");
         }
 
-        if (user.getPassword() != null && user.getPassword().startsWith("$2a$10$")) {
+        if (user.getPassword() != null && !user.getPassword().startsWith("$2a$06$")) {
             user.setPassword(passwordEncoder.encode(req.getPassword()));
             userRepository.save(user);
         }

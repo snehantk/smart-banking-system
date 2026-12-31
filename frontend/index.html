@@ -20,12 +20,29 @@
 
   <main id="intro-stage" class="intro-stage">
     <!-- College & Department Header -->
-    <div class="fade-up delay-1">
-      <div class="college-badge">
-        <i class="bi bi-mortarboard-fill"></i> Institution &amp; Department
+    <div class="college-brand-bar fade-up delay-1">
+      <div class="college-logos-side left">
+        <div class="college-seal">
+          <img src="assets/gndec-logo.png" alt="Guru Nanak Dev Engineering College Logo" />
+        </div>
+        <div class="college-seal">
+          <img src="assets/naac-logo.png" alt="NAAC A+ Accredited Logo" />
+        </div>
       </div>
-      <h2 class="college-name">Guru Nanak Dev Engineering College</h2>
-      <p class="dept-name">Department of Computer Science And Engineering</p>
+
+      <div class="college-header-center">
+        <div class="college-badge">
+          <i class="bi bi-mortarboard-fill"></i> Institution &amp; Department
+        </div>
+        <h2 class="college-name">Guru Nanak Dev Engineering College</h2>
+        <p class="dept-name">Department of Computer Science And Engineering</p>
+      </div>
+
+      <div class="college-logos-side right">
+        <div class="college-seal">
+          <img src="assets/nba-logo.png" alt="NBA Accredited Logo" />
+        </div>
+      </div>
     </div>
 
     <!-- Project Title -->
@@ -84,6 +101,14 @@
     </section>
   </main>
 
+  <script>
+    (function(){
+      var o = window.location.origin || '';
+      if (o.indexOf('vercel.app') !== -1 || o.indexOf('github.io') !== -1) {
+        fetch('https://smart-banking-system-ezos.onrender.com/api/health', { mode: 'cors', cache: 'no-store' }).catch(function(){});
+      }
+    })();
+  </script>
   <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script defer src="js/three-scenes.js"></script>
   <script defer src="js/intro.js"></script>
