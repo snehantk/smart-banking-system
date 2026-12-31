@@ -4,11 +4,24 @@
 
 const SmartBankAPI = (() => {
   // Automatically connect to same origin when served by Spring Boot,
-  // or fallback to http://localhost:8080/api when opened via Live Server / file://
-  const origin = window.location.origin;
-  const staticDevPorts = [':5500', ':5501', ':3000', ':5173', ':4200'];
-  const isStaticDev = !origin || origin === 'null' || window.location.protocol === 'file:' || staticDevPorts.some(p => origin.includes(p));
-  const API_BASE = isStaticDev ? 'http://localhost:8080/api' : `${origin}/api`;
+  
+const origin = window.location.origin;
+
+const staticDevPorts = [':5500', ':5501', ':3000', ':5173', ':4200'];
+
+const isStaticDev =
+  !origin ||
+  origin === 'null' ||
+  window.location.protocol === 'file:' ||
+  staticDevPorts.some(p => origin.includes(p));
+
+const RENDER_API_BASE =
+  'https://smart-banking-system-ezos.onrender.com/api';
+
+const API_BASE = isStaticDev
+  ? 'http://localhost:8080/api'
+  : RENDER_API_BASE;
+
 
   const TOKEN_KEY = 'sb_auth_token';
   const USER_KEY = 'sb_auth_user';
